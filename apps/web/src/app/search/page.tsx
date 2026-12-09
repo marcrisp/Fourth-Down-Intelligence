@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { STATUS_LABEL, searchPlayers } from "@/data/nfl";
+import { Chip, DataTable } from "@/components/ui";
 
 export const metadata = { title: "Search" };
 
@@ -29,15 +30,13 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
         <p className="muted">No NFL or college players found in the imported seasons.</p>
       ) : (
         <section className="panel">
-          <div className="scroll-x">
-            <table className="table">
-              <caption className="vh">Search results</caption>
+          <DataTable caption={<>Search results</>}>
               <thead><tr><th scope="col">Player</th><th scope="col">League</th><th scope="col">Pos</th><th scope="col">Latest team</th><th scope="col">Status</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <th scope="row" style={{ fontWeight: 500 }}><Link href={r.league === "NFL" ? `/nfl/players/${r.id}` : `/college/players/${r.id}`}>{r.full_name}</Link></th>
-                    <td><span className="chip">{r.league === "NFL" ? "NFL" : "College"}</span></td>
+                    <td><Chip>{r.league === "NFL" ? "NFL" : "College"}</Chip></td>
                     <td>{r.position}</td>
                     <td>
                       {r.team_abbr ? (
@@ -48,8 +47,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
         </section>
       )}
     </>

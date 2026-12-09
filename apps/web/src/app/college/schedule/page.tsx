@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GameTable } from "@/components/GameTable";
 import { getCollegeCurrentWeek, getCollegeRecords, getCollegeSeasons, getCollegeWeekGames, getCollegeWeeks, getRankMap, type Division } from "@/data/college";
+import { Panel } from "@/components/ui";
 
 export const metadata = { title: "College schedule" };
 
@@ -45,10 +46,10 @@ async function Schedule({ searchParams }: { searchParams: PageProps<"/college/sc
           </Link>
         ))}
       </nav>
-      <section className="panel" aria-label="Games">
+      <Panel label="Games">
         <GameTable league="college" games={games} records={records} ranks={ranks} caption={`${season} week ${week}`} showLines={false} />
         <p className="table-note">Kickoff times are Eastern. Games involving at least one {division.toUpperCase()} team.</p>
-      </section>
+      </Panel>
     </>
   );
 }

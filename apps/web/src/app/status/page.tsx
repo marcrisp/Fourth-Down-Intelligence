@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getSourceStatus } from "@/data/nfl";
 import { cfbdFetcher, getUsage } from "@/ingest/college";
-import { formatTimestamp } from "@/lib/time";
+import { DataTable, Timestamp } from "@/components/ui";
 
 export const metadata = { title: "Data sources" };
 
@@ -30,8 +30,7 @@ async function Status() {
           <header><h2 id={`s-${s.key}`}><a href={s.homepage}>{s.name}</a></h2><span className="label">{s.key === "cfbd" ? "College football" : "NFL"}</span></header>
           {s.key === "cfbd" ? <Suspense fallback={null}><Quota /></Suspense> : null}
           <div className="body small muted">{s.licenseNote}</div>
-          <div className="scroll-x">
-            <table className="table">
+          <DataTable caption={<>{s.name} import runs by dataset</>}>
               <thead>
                 <tr><th scope="col">Dataset</th><th scope="col">Last run</th><th scope="col">Result</th><th scope="col">Last good data</th><th scope="col" className="r">Rows read</th><th scope="col" className="r">Rejected</th><th scope="col" className="r">Written</th></tr>
               </thead>
@@ -39,7 +38,7 @@ async function Status() {
                 {runs.filter((r) => r.source_key === s.key).map((r) => (
                   <tr key={r.dataset}>
                     <th scope="row" style={{ fontWeight: 500 }}><a href={r.source_url}>{r.dataset}</a></th>
-                    <td className="dim">{formatTimestamp(new Date(r.started_at))}</td>
+                    <td className="dim"><Timestamp date={new Date(r.started_at)} /></td>
                     <td>
                       <span className={`chip ${r.status === "failed" ? "chip--warn" : "chip--ok"}`}>{r.status}</span>
                       {r.error ? <div className="small" style={{ color: "var(--fd-down)", whiteSpace: "normal" }}>{r.error}</div> : null}
@@ -47,15 +46,14 @@ async function Status() {
                         <details className="small"><summary>{r.warnings.split("\n").length} warning(s)</summary><pre className="warn">{r.warnings}</pre></details>
                       ) : null}
                     </td>
-                    <td className="dim">{r.last_success_at ? formatTimestamp(new Date(r.last_success_at)) : "never"}</td>
+                    <td className="dim"><Timestamp date={r.last_success_at} /></td>
                     <td className="r mono">{r.rows_read}</td>
                     <td className="r mono">{r.rows_rejected}</td>
                     <td className="r mono">{r.rows_written}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
           <p className="table-note">
             &ldquo;unchanged&rdquo; means the file was identical to the last import, so nothing needed writing. Rejected rows failed
             validation and were dropped, never patched with guesses. Identity conflicts are listed under warnings and kept for review.
@@ -75,7 +73,7 @@ async function Quota() {
   const low = u.remainingCalls < 150;
   return (
       <div className={`body small${low ? " notice notice--warn" : ""}`}>
-        API quota: <strong>{u.remainingCalls}</strong> of {u.monthlyLimit} calls left this month ({u.tierName} tier), resets {formatTimestamp(new Date(u.resetAt))}.
+        API quota: <strong>{u.remainingCalls}</strong> of {u.monthlyLimit} calls left this month ({u.tierName} tier), resets <Timestamp date={new Date(u.resetAt)} />.
         {low ? " Running low: imports refuse to start when fewer than 100 would remain." : ""}
       </div>
   );

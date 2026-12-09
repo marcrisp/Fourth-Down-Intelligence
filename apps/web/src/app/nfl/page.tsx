@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentWeek, getRecords, getTeamsWithDivisions } from "@/data/nfl";
 import { formatRecord, formatSplit, winPct } from "@/lib/records";
+import { DataTable } from "@/components/ui";
 
 export const metadata = { title: "NFL" };
 
@@ -53,8 +54,7 @@ async function Standings() {
           return (
             <section key={division} className="panel" aria-labelledby={`d-${division}`}>
               <header><h2 id={`d-${division}`}>{division}</h2></header>
-              <div className="scroll-x">
-                <table className="table">
+              <DataTable caption={<>{division} standings</>}>
                   <thead>
                     <tr>
                       <th scope="col">Team</th><th scope="col" className="r">W-L-T</th><th scope="col" className="r">Pct</th>
@@ -77,8 +77,7 @@ async function Standings() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+              </DataTable>
             </section>
           );
         })}

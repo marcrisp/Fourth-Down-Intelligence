@@ -4,6 +4,7 @@ import type { OddsRow } from "@/data/nfl";
 import { formatSpread, formatTotal } from "@/lib/lines";
 import { formatRecord, type TeamRecord } from "@/lib/records";
 import { formatKickoff, formatKickoffDate } from "@/lib/time";
+import { Chip, DataTable } from "@/components/ui";
 
 const TYPE_LABEL: Record<string, string> = { REG: "", WC: "Wild Card", DIV: "Divisional", CON: "Conference", SB: "Super Bowl", POST: "Postseason" };
 
@@ -25,9 +26,7 @@ export function GameTable({ games, records, caption, showLines = true, league = 
   const gameHref = (slug: string) => (league === "nfl" ? `/nfl/games/${slug}` : `/college/games/${slug}`);
   if (games.length === 0) return <p className="muted">No games found.</p>;
   return (
-    <div className="scroll-x">
-      <table className="table games">
-        <caption className="vh">{caption}</caption>
+    <DataTable caption={<>{caption}</>} className="games">
         <thead>
           <tr>
             <th scope="col">Matchup</th>
@@ -51,7 +50,7 @@ export function GameTable({ games, records, caption, showLines = true, league = 
                 </td>
                 <td>
                   {final ? (
-                    <span className="chip chip--ok">Final{g.overtime ? " / OT" : ""}</span>
+                    <Chip tone="ok">Final{g.overtime ? " / OT" : ""}</Chip>
                   ) : (
                     <span className="mono">{g.kickoffTbd ? formatKickoffDate(g.kickoffAt) : formatKickoff(g.kickoffAt)}</span>
                   )}
@@ -74,8 +73,7 @@ export function GameTable({ games, records, caption, showLines = true, league = 
             );
           })}
         </tbody>
-      </table>
-    </div>
+    </DataTable>
   );
 }
 

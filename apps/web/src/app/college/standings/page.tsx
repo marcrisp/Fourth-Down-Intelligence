@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCollegeCurrentWeek, getConferenceStandings, type Division } from "@/data/college";
 import { formatRecord, formatSplit, winPct } from "@/lib/records";
+import { DataTable } from "@/components/ui";
 
 export const metadata = { title: "College standings" };
 
@@ -43,8 +44,7 @@ async function Standings({ searchParams }: { searchParams: PageProps<"/college/s
           return (
             <section key={conf} className="panel" aria-label={conf}>
               <header><h2>{conf}</h2></header>
-              <div className="scroll-x">
-                <table className="table">
+              <DataTable caption={<>{conf} standings</>}>
                   <thead><tr><th scope="col">Team</th><th scope="col" className="r">Conf</th><th scope="col" className="r">Overall</th><th scope="col" className="r">PF</th><th scope="col" className="r">PA</th></tr></thead>
                   <tbody>
                     {rows.map((t) => (
@@ -60,8 +60,7 @@ async function Standings({ searchParams }: { searchParams: PageProps<"/college/s
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+              </DataTable>
             </section>
           );
         })}

@@ -6,6 +6,7 @@ import { PollTable } from "@/components/PollTable";
 import { getCollegeCurrentWeek, getCollegeRecords, getCollegeWeekGames, getLatestPolls, getRankMap } from "@/data/college";
 import { getCurrentWeek, getLatestResultsWeek, getRecords, getWeekGames } from "@/data/nfl";
 import { COLLEGE_ISSUE_URL, collegeConfigured } from "@/lib/college";
+import { Chip, Panel } from "@/components/ui";
 
 type League = "all" | "nfl" | "college";
 const FILTERS: { id: League; label: string }[] = [
@@ -103,7 +104,7 @@ async function NflDashboard() {
 function Later({ title, phase, children }: { title: string; phase: string; children: React.ReactNode }) {
   return (
     <div className="panel later">
-      <header><h2>{title}</h2><span className="chip">{phase}</span></header>
+      <header><h2>{title}</h2><Chip>{phase}</Chip></header>
       <div className="body muted">{children} Not built yet, so nothing is shown.</div>
     </div>
   );
@@ -113,14 +114,13 @@ async function CollegeDashboard() {
   const current = await getCollegeCurrentWeek();
   if (!current) {
     return (
-      <section className="panel" aria-labelledby="cfb-h">
-        <header><h2 id="cfb-h">College football</h2></header>
+      <Panel id="cfb" title={<>College football</>}>
         <div className="body">
           <Unavailable title="No college football data imported yet.">
             {collegeConfigured() ? <>Run <code>npm run ingest:college</code>.</> : <>It needs a CollegeFootballData API key (<a href={COLLEGE_ISSUE_URL}>issue #2</a>).</>}
           </Unavailable>
         </div>
-      </section>
+      </Panel>
     );
   }
   const [games, records, ranks, polls] = await Promise.all([
@@ -146,10 +146,9 @@ async function CollegeDashboard() {
         <GameTable league="college" games={list} records={records} ranks={ranks} caption={`College ${stage} games`} showLines={false} />
         <p className="table-note">Ranked matchups first. Data from CollegeFootballData; not a live feed on the current tier.</p>
       </section>
-      <section className="panel" aria-labelledby="poll-dash-h">
-        <header><h2 id="poll-dash-h">{poll?.poll ?? "Rankings"}</h2><Link href="/college" className="label">All polls</Link></header>
+      <Panel id="poll-dash" title={<>{poll?.poll ?? "Rankings"}</>} aside={<><Link href="/college" className="label">All polls</Link></>}>
         {poll ? <PollTable release={poll} records={records} limit={10} /> : <div className="body muted">No poll released yet.</div>}
-      </section>
+      </Panel>
     </div>
   );
 }
