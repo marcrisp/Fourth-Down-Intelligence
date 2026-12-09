@@ -16,8 +16,9 @@ Last reviewed: 2026-12-09. This is a working register, not legal advice.
 
 ## Paid services
 
-None yet. Hosting (#4), the job scheduler (#5), error tracking (#8) and
-authentication (#14) will add rows here when chosen.
+None yet. Proposed in ADRs 0008 to 0010 (not yet accepted): Vercel Pro (about $20/month)
+and Neon Launch (usage-based, about $0 to $25/month at beta) for hosting; no extra cost for
+the scheduler; Better Auth (free) plus an email sender for magic links (free to about $20/month).
 
 | Service | Purpose | Tier | Monthly cost | Notes |
 |---|---|---|---|---|
