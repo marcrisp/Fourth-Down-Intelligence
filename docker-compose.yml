@@ -1,0 +1,20 @@
+# Local PostgreSQL for apps/web. Start: docker compose up -d
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fdi
+      POSTGRES_PASSWORD: fdi
+      POSTGRES_DB: fdi
+    ports:
+      - "5433:5432"
+    volumes:
+      - fdi-pg:/var/lib/postgresql/data
+      - ./apps/web/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fdi -d fdi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  fdi-pg:
