@@ -11,13 +11,19 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const ROUTES = [
   ["/", /Football dashboard/, /Week \d+/],
-  ["/?league=college", /Football dashboard/, /College football data isn.t connected yet/],
+  ["/?league=college", /Football dashboard/, /College · \d{4}/],
   ["/nfl", /^NFL$/, /AFC East/],
   ["/nfl/schedule", /NFL schedule/, /Kickoff|Final/],
   ["/nfl/teams/KC", /Kansas City Chiefs/, /Active roster/],
   ["/nfl/games/2026_01_NE_SEA", /Seahawks|Patriots/, /Published lines/],
   ["/search?q=smith", /Players matching/, /Latest team/],
-  ["/college", /College football/, /issue #2/],
+  ["/college", /College football/, /Rankings/],
+  ["/college?div=fcs", /College football/, /FCS/],
+  ["/college/standings", /FBS standings/, /SEC/],
+  ["/college/schedule", /FBS schedule/, /Kickoff|Final/],
+  ["/college/teams/333", /Alabama/, /roster/],
+  ["/college/teams/abc", /Not found/, /imported data/],
+  ["/search?q=mendoza", /Players matching/, /College/],
   ["/status", /Data sources and status/, /games/],
   ["/nfl/teams/XXX", /Not found/, /imported data/],
   ["/nfl/players/999999", /Not found/, /imported data/],
@@ -53,6 +59,22 @@ for (const vp of [{ width: 1440, height: 900, tag: "desktop" }, { width: 390, he
   assert.match(playerText, /Linked identities/i);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${vp.tag}-player.png` });
   out.push(`PASS ${vp.tag} player page via roster link`);
+  // College to NFL link, both directions, reached through search
+  await page.goto(BASE + "/search?q=Fernando%20Mendoza", { waitUntil: "networkidle" });
+  await page.locator('main:visible a[href^="/college/players/"]').first().click();
+  await page.getByText(/Now in the NFL/i).waitFor();
+  await page.locator('main:visible .notice--link a[href^="/nfl/players/"]').click();
+  await page.getByText(/College career/i).waitFor();
+  assert.match(await page.locator("main:visible").innerText(), /Indiana/);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${vp.tag}-nfl-player-linked.png` });
+  out.push(`PASS ${vp.tag} college to NFL link and back`);
+  // A college game reached through a team schedule
+  await page.goto(BASE + "/college/teams/333", { waitUntil: "networkidle" });
+  await page.locator('main:visible a[href^="/college/games/"]').first().click();
+  await page.waitForURL(/\/college\/games\/\d+/);
+  await page.getByText(/Head to head/i).waitFor();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${vp.tag}-college-game.png` });
+  out.push(`PASS ${vp.tag} college game via team schedule`);
   assert.deepEqual(errors, [], `${vp.tag} console errors`);
   out.push(`PASS ${vp.tag} no console errors`);
   await page.close();

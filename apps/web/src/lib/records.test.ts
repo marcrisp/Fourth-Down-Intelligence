@@ -35,3 +35,8 @@ it("winPct counts a tie as half a win", () => {
   expect(winPct({ wins: 2, losses: 0, ties: 1 })).toBeCloseTo(2.5 / 3);
   expect(winPct({ wins: 0, losses: 0, ties: 0 })).toBe(0);
 });
+
+it("counts postseason games when asked (college convention)", () => {
+  const recs = computeRecords([g(1, 2, 24, 17), g(1, 2, 3, 30, { gameType: "POST" })], { types: ["REG", "POST"] });
+  expect(formatRecord(recs.get(1))).toBe("1-1");
+});

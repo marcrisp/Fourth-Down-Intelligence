@@ -47,3 +47,9 @@ export function formatTimestamp(d: Date | null | undefined): string {
     hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(d);
 }
+
+/** For games whose start time hasn't been announced. */
+export function formatKickoffDate(d: Date | null): string {
+  if (!d) return "Date TBD";
+  return new Intl.DateTimeFormat("en-US", { timeZone: ET, weekday: "short", month: "short", day: "numeric" }).format(d) + ", time TBD";
+}

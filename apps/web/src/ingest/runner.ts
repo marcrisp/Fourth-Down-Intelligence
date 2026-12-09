@@ -29,6 +29,10 @@ export interface RunOptions<T> {
   url: string;
   fetchText: (url: string) => Promise<string>;
   schema: z.ZodType<T>;
+  /** An empty response is normal for some API queries (no polls yet); for a file it means something broke. */
+  allowEmpty?: boolean;
+  /** Turns the fetched text into rows. Defaults to CSV with a header row. */
+  parse?: (text: string) => unknown[];
   /** Fail the dataset if more than this share of rows is invalid. */
   maxRejectRate?: number;
   force?: boolean;
@@ -73,11 +77,12 @@ export async function runDataset<T>(o: RunOptions<T>): Promise<DatasetResult> {
       if (prev?.hash === hash) return finish({ ...base, status: "unchanged" }, hash);
     }
 
-    const raw = readCsv(text);
+    const raw = (o.parse ?? readCsv)(text);
     const { ok, rejected } = validateRows(raw, o.schema);
     const result: DatasetResult = { ...base, rowsRead: raw.length, rowsRejected: rejected.length };
-    const rate = raw.length ? rejected.length / raw.length : 1;
-    if (raw.length === 0 || rate > (o.maxRejectRate ?? 0.02)) {
+    if (raw.length === 0 && !o.allowEmpty) return finish({ ...result, error: "The source returned no rows." }, hash);
+    const rate = raw.length ? rejected.length / raw.length : 0;
+    if (rate > (o.maxRejectRate ?? 0.02)) {
       return finish({ ...result, error: `Rejected ${rejected.length} of ${raw.length} rows. First: ${describe(rejected)}` }, hash);
     }
     const out = await o.db.transaction((tx) => o.write(tx, ok, run.id));

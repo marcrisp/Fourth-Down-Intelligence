@@ -23,7 +23,7 @@ export function SiteHeader() {
         </Link>
         <form action="/search" className="search" role="search">
           <label htmlFor="q" className="vh">Search players</label>
-          <input id="q" name="q" type="search" placeholder="Search NFL players" autoComplete="off" minLength={2} />
+          <input id="q" name="q" type="search" placeholder="Search NFL and college players" autoComplete="off" minLength={2} />
         </form>
       </div>
       <nav className="wrap nav" aria-label="Sections">

@@ -1,4 +1,7 @@
-/** Win-loss-tie records, computed only from final regular-season games. */
+/**
+ * Win-loss-tie records from final games. By default only the regular season
+ * counts (NFL convention); college records also count postseason games.
+ */
 export interface RecordGame {
   homeTeamId: number;
   awayTeamId: number;
@@ -24,7 +27,8 @@ const empty = (): TeamRecord => ({
   wins: 0, losses: 0, ties: 0, home: [0, 0, 0], away: [0, 0, 0], division: [0, 0, 0], pointsFor: 0, pointsAgainst: 0,
 });
 
-export function computeRecords(games: RecordGame[]): Map<number, TeamRecord> {
+export function computeRecords(games: RecordGame[], opts: { types?: string[] } = {}): Map<number, TeamRecord> {
+  const types = new Set(opts.types ?? ["REG"]);
   const out = new Map<number, TeamRecord>();
   const get = (id: number) => {
     let r = out.get(id);
@@ -32,7 +36,7 @@ export function computeRecords(games: RecordGame[]): Map<number, TeamRecord> {
     return r;
   };
   for (const g of games) {
-    if (g.status !== "final" || g.gameType !== "REG" || g.homeScore === null || g.awayScore === null) continue;
+    if (g.status !== "final" || !types.has(g.gameType) || g.homeScore === null || g.awayScore === null) continue;
     const sides = [
       { r: get(g.homeTeamId), pf: g.homeScore, pa: g.awayScore, split: "home" as const },
       { r: get(g.awayTeamId), pf: g.awayScore, pa: g.homeScore, split: "away" as const },

@@ -148,3 +148,7 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 @media (max-width: 640px) { .scoreboard__teams { grid-template-columns: 1fr; } .scoreboard__at { display: none; } }
 pre.warn { white-space: pre-wrap; max-width: 60ch; font: 400 0.6875rem/1.45 var(--fd-font-mono); color: var(--soft); }
 details summary { cursor: pointer; color: var(--soft); }
+.rank { display: inline-block; min-width: 1.4rem; margin-right: 0.3rem; font: 600 0.6875rem/1 var(--fd-font-mono); color: var(--accent); }
+.small-btn { min-height: 1.85rem; padding: 0 0.55rem; font-size: 0.75rem; }
+.rank.big { font-size: 0.55em; vertical-align: middle; margin-right: 0.5rem; }
+.notice--link { border-style: solid; border-color: color-mix(in oklab, var(--accent) 45%, transparent); }

@@ -70,6 +70,8 @@ export const conferences = pgTable(
     name: text("name").notNull(), // 'AFC', 'AFC East', 'SEC'
     kind: text("kind").notNull(), // conference | division
     parentId: integer("parent_id"),
+    abbr: text("abbr"),
+    classification: text("classification"), // college: fbs | fcs | ii | iii
   },
   (t) => [uniqueIndex("conferences_league_name_uq").on(t.league, t.name)],
 );
@@ -85,6 +87,10 @@ export const teams = pgTable(
     divisionId: integer("division_id").references(() => conferences.id),
     colorPrimary: text("color_primary"),
     colorSecondary: text("color_secondary"),
+    classification: text("classification"), // college: fbs | fcs | ii | iii
+    city: text("city"),
+    state: text("state"),
+    venueName: text("venue_name"),
     active: boolean("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -142,6 +148,7 @@ export const players = pgTable(
     heightIn: integer("height_in"),
     weightLb: integer("weight_lb"),
     college: text("college"),
+    hometown: text("hometown"),
     rookieSeason: integer("rookie_season"),
     draftYear: integer("draft_year"),
     draftRound: integer("draft_round"),
@@ -185,6 +192,7 @@ export const rosterSnapshots = pgTable(
     jerseyNumber: integer("jersey_number"),
     status: text("status"),
     statusDetail: text("status_detail"),
+    classYear: integer("class_year"), // college: 1 = freshman ... 5+
     ingestRunId: integer("ingest_run_id").notNull().references(() => ingestRuns.id),
     capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -210,6 +218,9 @@ export const games = pgTable(
     awayTeamId: integer("away_team_id").notNull().references(() => teams.id),
     neutralSite: boolean("neutral_site").notNull().default(false),
     divisionGame: boolean("division_game").notNull().default(false),
+    conferenceGame: boolean("conference_game").notNull().default(false),
+    kickoffTbd: boolean("kickoff_tbd").notNull().default(false),
+    notes: text("notes"), // e.g. bowl or playoff name
     venueName: text("venue_name"),
     roof: text("roof"),
     surface: text("surface"),
@@ -285,4 +296,46 @@ export const oddsSnapshots = pgTable(
     capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("odds_snapshots_game_idx").on(t.gameId, t.capturedAt)],
+);
+
+/**
+ * Poll and ranking releases (AP, Coaches, CFP, FCS). A release is appended
+ * whenever its contents change; the latest capture of a week is the current one.
+ */
+export const pollSnapshots = pgTable(
+  "poll_snapshots",
+  {
+    id: serial("id").primaryKey(),
+    league: text("league").notNull().references(() => leagues.id),
+    season: integer("season").notNull(),
+    seasonType: text("season_type").notNull(),
+    week: integer("week").notNull(),
+    poll: text("poll").notNull(),
+    teamId: integer("team_id").notNull().references(() => teams.id),
+    rank: integer("rank"),
+    firstPlaceVotes: integer("first_place_votes"),
+    points: integer("points"),
+    releaseHash: text("release_hash").notNull(),
+    ingestRunId: integer("ingest_run_id").notNull().references(() => ingestRuns.id),
+    capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("poll_snapshots_week_idx").on(t.league, t.season, t.poll, t.week, t.capturedAt)],
+);
+
+/**
+ * One person, two careers: links a college player record to the NFL player
+ * record for the same athlete. Every link records how it was made.
+ */
+export const playerLinks = pgTable(
+  "player_links",
+  {
+    id: serial("id").primaryKey(),
+    collegePlayerId: integer("college_player_id").notNull().references(() => players.id),
+    nflPlayerId: integer("nfl_player_id").notNull().references(() => players.id),
+    method: text("method").notNull(), // e.g. 'cfbd_draft_espn_id'
+    evidence: text("evidence").notNull(),
+    ingestRunId: integer("ingest_run_id").references(() => ingestRuns.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("player_links_uq").on(t.collegePlayerId, t.nflPlayerId)],
 );
