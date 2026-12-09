@@ -147,8 +147,9 @@ authentication arrive with the watchlist.
 - **History starts at the first import.** Line and status changes before then
   weren't observed, so for completed games the recorded line is the last one
   the dataset published.
-- **Invalid ids show a not-found page with HTTP 200.** Pages stream, so the
-  headers are sent before the lookup finishes. Search engines still see `noindex`.
+- **Unknown ids return HTTP 404** for full page loads (checked in `src/proxy.ts`
+  before streaming starts, #16). Client-side navigations to an unknown id still
+  render the not-found page inside a 200 stream, with `noindex`.
 - **No accounts yet,** so no watchlist.
 - **Ingestion runs on demand** (`npm run ingest:nfl`). A scheduler is a next step.
 
