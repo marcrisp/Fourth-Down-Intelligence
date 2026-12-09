@@ -53,8 +53,8 @@ without importing. The data sources page shows the live quota.
 
 | Source | Used for | Terms | Limits |
 |---|---|---|---|
-| [CollegeFootballData](https://collegefootballdata.com) API (`/teams`, `/conferences`, `/games`, `/roster`, `/rankings`, `/coaches`, `/draft/picks`) | College teams, conferences, games, rosters, polls, coaches, draft picks | Used with an API key under its [terms](https://collegefootballdata.com/terms). **Check commercial use before launch.** | Free tier: 1,000 calls a month. No live scoreboard, weather or betting lines on this tier |
-| [nflverse](https://github.com/nflverse/nflverse-data) release files (`teams`, `schedules/games.csv`, `rosters/roster_YYYY.csv`, `players`) | Teams, schedules, results, published lines, rosters, player ids, draft details | Code is MIT-licensed. The NFL data it distributes belongs to its respective owners and is governed by their terms. Schedules come from Lee Sharpe's nfldata. **Commercial use must be cleared before launch.** | Free, no key. Not live: scores appear after games end. Rosters refresh daily. Lines are what the dataset publishes, not a sportsbook feed |
+| [CollegeFootballData](https://collegefootballdata.com) API (`/teams`, `/conferences`, `/games`, `/roster`, `/rankings`, `/coaches`, `/draft/picks`) | College teams, conferences, games, rosters, polls, coaches, draft picks | [Terms](https://collegefootballdata.com/terms) explicitly permit commercial use; no bulk redistribution or raw feed. Attribution recommended. | Free tier: 1,000 calls a month. No live scoreboard, weather or betting lines on this tier |
+| [nflverse](https://github.com/nflverse/nflverse-data) release files (`teams`, `schedules/games.csv`, `rosters/roster_YYYY.csv`, `players`) | Teams, schedules, results, published lines, rosters, player ids, draft details | Release files are CC-BY-4.0 (attribution required). Schedules come from Lee Sharpe's nfldata. The repository doesn't say who owns the underlying NFL data, so **commercial use is pending review** (see [DATA-SOURCES.md](DATA-SOURCES.md)). | Free, no key. Not live: scores appear after games end. Rosters refresh daily. Lines are what the dataset publishes, not a sportsbook feed |
 
 No other sources are connected. Nothing on any page is placeholder data. Where a
 source has no value, the page says "not reported" or "No line published".
@@ -158,6 +158,6 @@ authentication arrive with the watchlist.
 2. Schedule the importers (cron or a hosted job, every few hours in season and
    more often on game days) and alert when `/api/health` reports stale data.
 3. Choose a live-scores provider for Phase 2 and confirm its commercial terms.
-4. Confirm commercial terms for nflverse and CollegeFootballData before launch.
+4. Resolve the nflverse commercial-use question (see DATA-SOURCES.md). CFBD is cleared.
 5. Link undrafted college players to NFL records (name, college and rookie year as evidence, held for review).
 
