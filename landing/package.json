@@ -1,0 +1,14 @@
+{
+  "name": "fourth-down-landing",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Landing page for Fourth Down Intelligence (working name). Static HTML, CSS and JS.",
+  "scripts": {
+    "start": "python3 -m http.server 4500",
+    "test": "node lab/model.test.mjs",
+    "test:ui": "node lab/functional.mjs http://localhost:4500"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

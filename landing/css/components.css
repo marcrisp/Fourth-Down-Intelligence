@@ -1,0 +1,165 @@
+/* ============================================================================
+   Fourth Down components. Brand-level pieces the future platform can reuse:
+   wordmark, button, illustrative badge, source stamp, "Why" trigger, segmented
+   control, field, explanation panel. They read only --fd-* tokens (plus two
+   local overrides, --fd-c-ink / --fd-c-line, that chalk grounds redefine).
+   ========================================================================== */
+
+:root { --fd-c-ink: var(--fd-ink); --fd-c-soft: var(--fd-ink-soft); --fd-c-line: var(--fd-line); --fd-c-line-ink: var(--fd-line-ink); --fd-c-hair: color-mix(in oklab, var(--fd-ink) 14%, transparent); }
+
+.fd-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.fd-skip {
+  position: fixed; left: 1rem; top: 1rem; z-index: 200;
+  background: var(--fd-line); color: var(--fd-line-ink);
+  padding: 0.6rem 0.9rem; border-radius: var(--fd-r); font-weight: 600;
+  transform: translateY(-160%); transition: transform 160ms var(--sc-ease-out);
+}
+.fd-skip:focus-visible { transform: none; }
+
+/* --- wordmark (BRAND) ---------------------------------------------------- */
+.fd-mark {
+  margin: 0;
+  font-family: var(--fd-font-display);
+  font-variation-settings: "wdth" 100;
+  font-weight: 700;
+  font-size: var(--sc-t-sm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fd-c-ink);
+}
+.fd-mark span { font-weight: 400; color: var(--fd-c-soft); }
+
+/* --- button ---------------------------------------------------------------- */
+.fd-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.875rem; padding: 0 1.25rem;
+  border: 0; border-radius: var(--fd-r);
+  background: var(--fd-c-line); color: var(--fd-c-line-ink);
+  font: 600 var(--sc-t-sm)/1 var(--fd-font-text);
+  letter-spacing: 0.01em; white-space: nowrap; text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--sc-e1), inset 0 1px 0 rgb(255 255 255 / 0.28);
+  transition: background-color 140ms var(--sc-ease-out), transform 120ms var(--sc-ease-out);
+}
+.fd-btn:hover { background: color-mix(in oklab, var(--fd-c-line) 88%, white); }
+.fd-btn:active { transform: translateY(1px); }
+.fd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* --- labels ------------------------------------------------------------------ */
+.fd-label {
+  margin: 0;
+  font: 500 var(--sc-t-xs)/1.3 var(--fd-font-mono);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--fd-c-soft);
+}
+.fd-note { margin: 0; font-size: var(--sc-t-sm); color: var(--fd-c-soft); max-width: 52ch; text-wrap: pretty; }
+.fd-status { font: 500 var(--sc-t-xs)/1 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fd-c-soft); }
+
+/* Illustrative badge: the honesty marker. Hairline box, never a filled pill. */
+.fd-illus {
+  display: inline-block; margin: 0;
+  padding: 0.28em 0.55em;
+  border: 1px dashed color-mix(in oklab, var(--fd-c-ink) 38%, transparent);
+  border-radius: var(--fd-r);
+  font: 500 0.6875rem/1.25 var(--fd-font-mono);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--fd-c-soft);
+}
+
+/* Source + timestamp stamp, attached to every figure. */
+.fd-source {
+  margin: 0;
+  font: 400 0.6875rem/1.35 var(--fd-font-mono);
+  letter-spacing: 0.02em;
+  color: var(--fd-c-soft);
+}
+.fd-source time { color: var(--fd-c-ink); }
+
+/* "Why" trigger: looks like what it is, a text button that opens a panel. */
+.fd-why {
+  display: inline-flex; align-items: center; gap: 0.4em;
+  min-height: 2.25rem; padding: 0 0.7rem;
+  background: transparent;
+  border: 1px solid color-mix(in oklab, var(--fd-c-line) 55%, transparent);
+  border-radius: var(--fd-r);
+  color: var(--fd-c-ink);
+  font: 500 var(--sc-t-xs)/1 var(--fd-font-text); letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 140ms var(--sc-ease-out), border-color 140ms var(--sc-ease-out);
+}
+.fd-why::before { content: "?"; display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; border-radius: 50%; background: var(--fd-c-line); color: var(--fd-c-line-ink); font: 700 0.7em/1 var(--fd-font-text); }
+.fd-why:hover { background: color-mix(in oklab, var(--fd-c-line) 12%, transparent); border-color: var(--fd-c-line); }
+.fd-why:active { transform: translateY(1px); }
+
+/* --- segmented control (radio group) -------------------------------------- */
+.fd-seg {
+  display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; border: 0;
+}
+.fd-seg legend { margin-bottom: var(--sc-2); padding: 0; }
+.fd-seg label {
+  position: relative;
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem;
+  border: 1px solid var(--fd-c-hair); margin-left: -1px;
+  font: 500 var(--sc-t-sm)/1 var(--fd-font-text);
+  color: var(--fd-c-soft); cursor: pointer;
+  transition: color 140ms var(--sc-ease-out), background-color 140ms var(--sc-ease-out);
+}
+.fd-seg label:first-of-type { border-radius: var(--fd-r) 0 0 var(--fd-r); margin-left: 0; }
+.fd-seg label:last-of-type { border-radius: 0 var(--fd-r) var(--fd-r) 0; }
+.fd-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.fd-seg label:hover { color: var(--fd-c-ink); }
+.fd-seg label:has(input:checked) { background: var(--fd-c-line); color: var(--fd-c-line-ink); border-color: var(--fd-c-line); z-index: 1; }
+.fd-seg label:has(input:focus-visible) { outline: 2px solid var(--fd-c-line); outline-offset: 3px; z-index: 2; }
+
+/* --- field ------------------------------------------------------------------ */
+.fd-field { display: grid; gap: 0.4rem; }
+.fd-field label { font-size: var(--sc-t-xs); color: var(--fd-c-soft); }
+.fd-field input, .signup input {
+  min-height: 2.75rem; width: 100%;
+  padding: 0 0.75rem;
+  background: color-mix(in oklab, var(--fd-c-ink) 5%, transparent);
+  border: 1px solid var(--fd-c-hair); border-radius: var(--fd-r);
+  color: var(--fd-c-ink);
+  font: 500 var(--sc-t-base)/1 var(--fd-font-mono);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 140ms var(--sc-ease-out);
+}
+.fd-field input:hover { border-color: color-mix(in oklab, var(--fd-c-ink) 30%, transparent); }
+.fd-field input:focus-visible { outline: 2px solid var(--fd-c-line); outline-offset: 1px; border-color: transparent; }
+.fd-field input[aria-invalid="true"] { border-color: var(--fd-down); }
+
+/* --- explanation panel ----------------------------------------------------- */
+.fd-explain {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(44rem, calc(100svh - 2rem));
+  padding: 0; border: 1px solid var(--fd-c-hair); border-radius: var(--fd-r-lg);
+  background: var(--fd-surface); color: var(--fd-ink);
+  box-shadow: var(--sc-e3), var(--sc-edge);
+}
+.fd-explain::backdrop { background: rgb(4 6 6 / 0.62); }
+.fd-explain[open] { animation: fd-pop 220ms var(--sc-ease-out); }
+@keyframes fd-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.fd-explain__inner { padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: var(--sc-4); }
+.fd-explain__head { display: flex; align-items: start; justify-content: space-between; gap: var(--sc-4); }
+.fd-explain__title { margin: 0; font: 600 var(--sc-t-lg)/1.2 var(--fd-font-display); font-variation-settings: "wdth" var(--fd-display-wdth); letter-spacing: -0.01em; }
+.fd-explain__close {
+  flex: none; min-height: 2.25rem; padding: 0 0.75rem;
+  background: transparent; border: 1px solid var(--fd-c-hair); border-radius: var(--fd-r);
+  color: var(--fd-ink-soft); font: 500 var(--sc-t-xs)/1 var(--fd-font-text); cursor: pointer;
+}
+.fd-explain__close:hover { color: var(--fd-ink); border-color: var(--fd-ink-soft); }
+.fd-explain__lead { margin: 0; color: var(--fd-ink-soft); font-size: var(--sc-t-sm); text-wrap: pretty; }
+.fd-explain__table { width: 100%; border-collapse: collapse; font-size: var(--sc-t-sm); }
+.fd-explain__table th, .fd-explain__table td { padding: 0.55rem 0; border-top: 1px solid var(--fd-c-hair); text-align: left; vertical-align: top; }
+.fd-explain__table th { font-weight: 500; color: var(--fd-ink); padding-right: 1rem; }
+.fd-explain__table td { font-family: var(--fd-font-mono); font-size: 0.8125rem; color: var(--fd-ink-soft); }
+.fd-explain__table td:last-child { text-align: right; color: var(--fd-ink); white-space: nowrap; padding-left: 1rem; }
+.fd-explain__result { margin: 0; padding-top: var(--sc-3); border-top: 1px solid var(--fd-c-hair); font-weight: 600; }
+.fd-explain__sources { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; font: 400 0.75rem/1.4 var(--fd-font-mono); color: var(--fd-ink-soft); }
+.fd-explain__sources li::before { content: "Source · "; color: var(--fd-ink-dim); }
+.fd-explain__illus { justify-self: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-explain[open] { animation: none; }
+}
