@@ -39,3 +39,40 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: fdi, POSTGRES_PASSWORD: fdi, POSTGRES_DB: fdi_e2e }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fdi -d fdi_e2e" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://fdi:fdi@localhost:5433/fdi_e2e
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npx tsx src/db/migrate.ts
+      - name: Seed from recorded fixtures (no network)
+        run: npx tsx e2e/seed-fixtures.ts
+      - run: npm run build
+      - name: Start the app
+        run: |
+          PORT=3000 npm start > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/health > /dev/null && exit 0; sleep 1; done
+          cat next.log; exit 1
+      - name: Browser smoke test
+        run: node e2e/smoke.mjs http://localhost:3000 e2e-shots
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: |
+            apps/web/e2e-shots
+            apps/web/next.log

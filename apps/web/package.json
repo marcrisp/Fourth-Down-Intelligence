@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "node e2e/smoke.mjs http://localhost:3000",
     "db:migrate:test": "tsx src/db/migrate.ts postgres://fdi:fdi@localhost:5433/fdi_test",
-    "ingest:college": "tsx --tsconfig tsconfig.json src/ingest/cli-college.ts"
+    "ingest:college": "tsx --tsconfig tsconfig.json src/ingest/cli-college.ts",
+    "seed:fixtures": "tsx e2e/seed-fixtures.ts"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
