@@ -10,3 +10,4 @@ landing/lab/reduced/
 *.log
 apps/web/.next/
 *.tsbuildinfo
+apps/web/e2e-shots/

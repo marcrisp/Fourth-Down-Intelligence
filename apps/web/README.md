@@ -35,7 +35,8 @@ unchanged files (history is still deduplicated).
 | `npm run db:migrate` | Apply migrations |
 | `npm test` | Unit tests, plus the ingestion integration test when `TEST_DATABASE_URL` is set |
 | `npm run typecheck` / `lint` | Static checks |
-| `npm run test:e2e` | Browser smoke test against a running app (needs Chrome; set `CHROME_PATH` if it isn't at the macOS default) |
+| `npm run test:e2e` | Browser smoke test against a running app on port 3000. Needs Chrome (`CHROME_PATH` if not at the macOS default). Set `SMOKE_LINK_NAME="Fernando Mendoza"` on real data to also check the college-to-NFL link |
+| `npm run seed:fixtures` | Seed `DATABASE_URL` from the recorded provider fixtures, offline (what CI uses for the smoke test) |
 
 ## Layout
 
