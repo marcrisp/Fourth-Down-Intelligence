@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Unavailable } from "@/components/Unavailable";
+import { getLinksForNfl } from "@/data/college";
 import { STATUS_LABEL, getPlayer } from "@/data/nfl";
 import { formatTimestamp } from "@/lib/time";
 
@@ -35,6 +36,7 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
   if (!Number.isInteger(pid) || pid <= 0) notFound();
   const p = await getPlayer(pid);
   if (!p) notFound();
+  const collegeLinks = await getLinksForNfl(p.id);
   const c = p.current;
   const seasons = [...new Map(p.history.map((h) => [`${h.season}:${h.teamAbbr}`, h])).values()];
 
@@ -58,6 +60,14 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
         </dl>
       </div>
 
+      {collegeLinks.map((l) => (
+        <div key={l.collegePlayerId} className="notice notice--link">
+          <div>
+            <strong>College career: <Link href={`/college/players/${l.collegePlayerId}`}>{l.name}{l.college ? `, ${l.college}` : ""}</Link></strong>
+            <div className="small">{l.evidence}</div>
+          </div>
+        </div>
+      ))}
       <div className="grid-2">
         <section className="panel" aria-labelledby="hist-h">
           <header><h2 id="hist-h">Roster history</h2><span className="label">Every recorded change</span></header>
@@ -97,8 +107,7 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
             <header><h2 id="next-h">Stats, fantasy and news</h2></header>
             <div className="body">
               <Unavailable title="Not built yet.">
-                Player statistics and news arrive in Phase 2, fantasy profiles and projections in Phase 3. College history needs the
-                CollegeFootballData connection (issue #2).
+                Player statistics and news arrive in Phase 2, fantasy profiles and projections in Phase 3.
               </Unavailable>
             </div>
           </section>

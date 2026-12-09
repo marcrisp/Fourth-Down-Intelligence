@@ -5,8 +5,8 @@ analytics, fantasy projections and betting research, connected so every number
 can explain why it moved.
 
 **Fourth Down Intelligence is a working name.** The platform is in development.
-Phase 1 (NFL foundation) imports real NFL data from nflverse. It is not a live
-feed, and college football is not connected yet ([issue #2](https://github.com/marcrisp/Fourth-Down-Intelligence/issues/2)).
+Phase 1 (foundation) imports real NFL data from nflverse and college football
+data from CollegeFootballData. Neither is a live feed yet.
 
 ![Desktop hero](docs/screenshots/desktop-hero.jpg)
 
@@ -14,7 +14,7 @@ feed, and college football is not connected yet ([issue #2](https://github.com/m
 
 | Path | What it is | Status |
 |---|---|---|
-| [`apps/web/`](apps/web) | The platform app: Next.js, PostgreSQL, Drizzle. NFL schedules, teams, players, games and the dashboard | Phase 1 built, tested |
+| [`apps/web/`](apps/web) | The platform app: Next.js, PostgreSQL, Drizzle. NFL and college schedules, teams, players, games, rankings, college-to-NFL links, and the dashboard | Phase 1 built, tested |
 | [`landing/`](landing) | The marketing landing page. Static HTML, CSS and JS, no build step | Built, tested |
 | [`landing/brand/tokens.css`](landing/brand/tokens.css) | Brand tokens: colours, type, radius. The one place to rebrand | Shared with the future platform |
 | [`landing/css/components.css`](landing/css/components.css) | Reusable components: button, wordmark, Illustrative badge, source stamp, Why button, segmented control, field, explanation panel | Shared with the future platform |
@@ -32,6 +32,7 @@ cp .env.example .env
 npm install
 npm run db:migrate && npm run db:migrate:test
 npm run ingest:nfl            # real NFL data from nflverse, about 30 seconds
+npm run ingest:college        # college data (needs CFBD_API_KEY in .env), 8 API calls per season
 npm run dev                   # http://localhost:3000
 ```
 

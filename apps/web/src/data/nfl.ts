@@ -300,19 +300,19 @@ export async function getPlayer(id: number) {
   return { ...p, externalIds: ids, history, current: history[0] ?? null };
 }
 
-export async function searchPlayers(q: string, limit = 25) {
+export async function searchPlayers(q: string, limit = 40) {
   await connection();
   const term = q.trim();
   if (term.length < 2) return [];
-  const rows = await db().execute<{ id: number; full_name: string; position: string | null; team_abbr: string | null; status: string | null; season: number | null }>(sql`
+  const rows = await db().execute<{ id: number; league: string; full_name: string; position: string | null; team_abbr: string | null; team_name: string | null; status: string | null; season: number | null }>(sql`
     WITH latest AS (
       SELECT DISTINCT ON (player_id) player_id, team_id, status, season FROM roster_snapshots
       ORDER BY player_id, season DESC, captured_at DESC, id DESC
     )
-    SELECT p.id, p.full_name, p.position, t.abbr AS team_abbr, l.status, l.season
+    SELECT p.id, p.league, p.full_name, p.position, t.abbr AS team_abbr, t.name AS team_name, l.status, l.season
     FROM players p LEFT JOIN latest l ON l.player_id = p.id LEFT JOIN teams t ON t.id = l.team_id
-    WHERE p.league = ${LEAGUE} AND p.full_name ILIKE ${"%" + term.replace(/[%_]/g, "\\$&") + "%"}
-    ORDER BY (l.status = 'ACT') DESC NULLS LAST, l.season DESC NULLS LAST, p.full_name
+    WHERE p.full_name ILIKE ${"%" + term.replace(/[%_]/g, "\\$&") + "%"}
+    ORDER BY (p.league = 'NFL') DESC, (l.status = 'ACT') DESC NULLS LAST, l.season DESC NULLS LAST, p.full_name
     LIMIT ${limit}`);
   return [...rows];
 }

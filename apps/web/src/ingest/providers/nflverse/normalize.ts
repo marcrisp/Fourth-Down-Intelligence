@@ -62,7 +62,7 @@ export interface Rejected {
   reason: string;
 }
 
-export function validateRows<T>(rows: Record<string, string>[], schema: z.ZodType<T>) {
+export function validateRows<T>(rows: unknown[], schema: z.ZodType<T>) {
   const ok: T[] = [];
   const rejected: Rejected[] = [];
   rows.forEach((r, i) => {

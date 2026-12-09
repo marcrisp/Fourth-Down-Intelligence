@@ -1,0 +1,39 @@
+[
+ {
+  "season": 2026,
+  "seasonType": "regular",
+  "week": 15,
+  "polls": [
+   {
+    "poll": "AP Top 25",
+    "isFinal": null,
+    "ranks": [
+     {
+      "rank": 1,
+      "teamId": 61,
+      "school": "Georgia",
+      "conference": "SEC",
+      "firstPlaceVotes": 57,
+      "points": 1641
+     },
+     {
+      "rank": 2,
+      "teamId": 254,
+      "school": "Utah",
+      "conference": "Big 12",
+      "firstPlaceVotes": 9,
+      "points": 1591
+     },
+     {
+      "rank": 3,
+      "teamId": 87,
+      "school": "Notre Dame",
+      "conference": "FBS Independents",
+      "firstPlaceVotes": 0,
+      "points": 1505
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "id": 1824,
+  "firstName": "Bill",
+  "lastName": "Belichick",
+  "hireDate": "2024-12-11T00:00:00.000Z",
+  "seasons": [
+   {
+    "teamId": 153,
+    "school": "North Carolina",
+    "conference": "ACC",
+    "year": 2026,
+    "games": 0,
+    "wins": 0,
+    "losses": 0,
+    "ties": 0,
+    "winPercentage": null,
+    "preseasonRank": null,
+    "postseasonRank": null,
+    "srs": 7.8,
+    "spOverall": 3.5,
+    "spOffense": 28.7,
+    "spDefense": 23.5
+   }
+  ]
+ },
+ {
+  "id": 526,
+  "firstName": "Sonny",
+  "lastName": "Dykes",
+  "hireDate": "2021-11-29T00:00:00.000Z",
+  "seasons": [
+   {
+    "teamId": 2628,
+    "school": "TCU",
+    "conference": "Big 12",
+    "year": 2026,
+    "games": 0,
+    "wins": 0,
+    "losses": 0,
+    "ties": 0,
+    "winPercentage": null,
+    "preseasonRank": null,
+    "postseasonRank": null,
+    "srs": 7.7,
+    "spOverall": 2.3,
+    "spOffense": 22.4,
+    "spDefense": 19.8
+   }
+  ]
+ }
+]

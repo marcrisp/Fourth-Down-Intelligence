@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GameTable } from "@/components/GameTable";
 import { Unavailable } from "@/components/Unavailable";
+import { PollTable } from "@/components/PollTable";
+import { getCollegeCurrentWeek, getCollegeRecords, getCollegeWeekGames, getLatestPolls, getRankMap } from "@/data/college";
 import { getCurrentWeek, getLatestResultsWeek, getRecords, getWeekGames } from "@/data/nfl";
-import { COLLEGE_ISSUE_URL } from "@/lib/college";
+import { COLLEGE_ISSUE_URL, collegeConfigured } from "@/lib/college";
 
 type League = "all" | "nfl" | "college";
 const FILTERS: { id: League; label: string }[] = [
@@ -53,17 +55,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
   return (
     <>
       {showNfl && <NflDashboard />}
-      {showCollege && (
-        <section className="panel" aria-labelledby="cfb-h">
-          <header><h2 id="cfb-h">College football</h2></header>
-          <div className="body">
-            <Unavailable title="College football data isn't connected yet.">
-              It needs a CollegeFootballData API key, tracked in <a href={COLLEGE_ISSUE_URL}>issue #2</a>. Until then this
-              section stays empty rather than showing placeholder games.
-            </Unavailable>
-          </div>
-        </section>
-      )}
+      {showCollege && <CollegeDashboard />}
       <section className="grid-3" aria-label="Sections arriving in later phases">
         <Later title="Trending news" phase="Phase 2">News aggregation with sources, timestamps and player links.</Later>
         <Later title="Trending players" phase="Phase 3">Projection, snap-share and ownership movers.</Later>
@@ -113,6 +105,51 @@ function Later({ title, phase, children }: { title: string; phase: string; child
     <div className="panel later">
       <header><h2>{title}</h2><span className="chip">{phase}</span></header>
       <div className="body muted">{children} Not built yet, so nothing is shown.</div>
+    </div>
+  );
+}
+
+async function CollegeDashboard() {
+  const current = await getCollegeCurrentWeek();
+  if (!current) {
+    return (
+      <section className="panel" aria-labelledby="cfb-h">
+        <header><h2 id="cfb-h">College football</h2></header>
+        <div className="body">
+          <Unavailable title="No college football data imported yet.">
+            {collegeConfigured() ? <>Run <code>npm run ingest:college</code>.</> : <>It needs a CollegeFootballData API key (<a href={COLLEGE_ISSUE_URL}>issue #2</a>).</>}
+          </Unavailable>
+        </div>
+      </section>
+    );
+  }
+  const [games, records, ranks, polls] = await Promise.all([
+    getCollegeWeekGames(current.season, current.week, current.gameType, "fbs"),
+    getCollegeRecords(current.season), getRankMap(current.season), getLatestPolls(current.season),
+  ]);
+  // Lead with ranked matchups so the busiest Saturdays stay readable.
+  const upcoming = games.filter((g) => g.status === "scheduled");
+  const list = (upcoming.length ? upcoming : games)
+    .map((g) => ({ g, best: Math.min(ranks.get(g.homeId) ?? 99, ranks.get(g.awayId) ?? 99) }))
+    .sort((a, b) => a.best - b.best)
+    .slice(0, 12)
+    .map((x) => x.g);
+  const poll = polls.find((p) => p.poll === "Playoff Committee Rankings") ?? polls.find((p) => p.poll === "AP Top 25");
+  const stage = current.gameType === "POST" ? "Postseason" : `Week ${current.week}`;
+  return (
+    <div className="grid-2">
+      <section className="panel" aria-labelledby="cfb-h">
+        <header>
+          <h2 id="cfb-h">College · {current.season} {stage}</h2>
+          <Link href="/college/schedule" className="label">All FBS games ({games.length})</Link>
+        </header>
+        <GameTable league="college" games={list} records={records} ranks={ranks} caption={`College ${stage} games`} showLines={false} />
+        <p className="table-note">Ranked matchups first. Data from CollegeFootballData; not a live feed on the current tier.</p>
+      </section>
+      <section className="panel" aria-labelledby="poll-dash-h">
+        <header><h2 id="poll-dash-h">{poll?.poll ?? "Rankings"}</h2><Link href="/college" className="label">All polls</Link></header>
+        {poll ? <PollTable release={poll} records={records} limit={10} /> : <div className="body muted">No poll released yet.</div>}
+      </section>
     </div>
   );
 }

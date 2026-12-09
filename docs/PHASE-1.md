@@ -1,9 +1,37 @@
-# Phase 1: Foundation (NFL)
+# Phase 1: Foundation (NFL and college football)
 
-Status report for Phase 1 of [`PLATFORM-SPEC.md`](PLATFORM-SPEC.md). College
-football is deferred until a CollegeFootballData key is available
-([issue #2](https://github.com/marcrisp/Fourth-Down-Intelligence/issues/2)).
+Status report for Phase 1 of [`PLATFORM-SPEC.md`](PLATFORM-SPEC.md). The NFL
+foundation shipped first; college football followed once a CollegeFootballData
+key was available ([issue #2](https://github.com/marcrisp/Fourth-Down-Intelligence/issues/2)).
 The code is in [`apps/web`](../apps/web).
+
+## College football (CollegeFootballData)
+
+| Spec item | Status |
+|---|---|
+| FBS and FCS coverage | All 679 NCAA teams and 256 conferences. Every regular-season and postseason game involving an FBS or FCS team for the imported seasons. Non-NCAA opponents are recorded from the game itself, without inventing a conference or colours |
+| Rankings | AP Top 25, Coaches Poll, College Football Playoff committee rankings and the FCS Coaches Poll, every week. Each release is appended when its contents change |
+| Conference standings | Conference and overall records computed from finals, including postseason. Conference tiebreakers are not applied, and the page says so |
+| Team pages | Record, conference and home/away splits, AP rank, head coach, stadium, schedule and results, full roster with class and hometown, and the school's drafted players now in the NFL |
+| Player pages | Bio, class, roster history, and a link to the NFL record when there is one |
+| College to NFL career links | 1,247 drafted players (2021 to 2026) linked to their NFL records. CFBD's college athlete id is the ESPN athlete id that nflverse also carries. A link is made only when a second signal agrees: the names match, or the last names and the exact draft slot match (nicknames such as "Sauce" and "Ahmad" Gardner). When the draft records disagree, no link is made, and an earlier link is removed. Example: the two 2021 Michael Carters have swapped ESPN ids upstream, so neither is linked |
+| Not yet | Recruiting, transfer portal, college injuries, draft prospects, NIL and college stats. These arrive with Phase 2 news and stats |
+
+### CFBD call budget
+
+The free tier allows 1,000 calls a month, shared with the college basketball API.
+Each request is one call, and `/info` (the quota check) is free. Before starting,
+the importer checks the quota and refuses any run that would leave fewer than 100
+calls. Completed drafts are fetched once and never again.
+
+| Run | Calls |
+|---|---|
+| Daily refresh of the current season (`npm run ingest:college`) | 8 (conferences, teams, 2 game lists, 2 rosters, polls, coaches) |
+| Thirty daily refreshes | about 240 a month |
+| First import used for this report (2 seasons + 6 drafts, then a corrected re-run) | 40 |
+
+`npm run ingest:college -- --plan` shows a run's cost and the remaining quota
+without importing. The data sources page shows the live quota.
 
 ## Implemented
 
@@ -25,9 +53,10 @@ The code is in [`apps/web`](../apps/web).
 
 | Source | Used for | Terms | Limits |
 |---|---|---|---|
+| [CollegeFootballData](https://collegefootballdata.com) API (`/teams`, `/conferences`, `/games`, `/roster`, `/rankings`, `/coaches`, `/draft/picks`) | College teams, conferences, games, rosters, polls, coaches, draft picks | Used with an API key under its [terms](https://collegefootballdata.com/terms). **Check commercial use before launch.** | Free tier: 1,000 calls a month. No live scoreboard, weather or betting lines on this tier |
 | [nflverse](https://github.com/nflverse/nflverse-data) release files (`teams`, `schedules/games.csv`, `rosters/roster_YYYY.csv`, `players`) | Teams, schedules, results, published lines, rosters, player ids, draft details | Code is MIT-licensed. The NFL data it distributes belongs to its respective owners and is governed by their terms. Schedules come from Lee Sharpe's nfldata. **Commercial use must be cleared before launch.** | Free, no key. Not live: scores appear after games end. Rosters refresh daily. Lines are what the dataset publishes, not a sportsbook feed |
 
-No other source is connected. Nothing on any page is placeholder data. Where a
+No other sources are connected. Nothing on any page is placeholder data. Where a
 source has no value, the page says "not reported" or "No line published".
 
 ## API limitations found
@@ -36,8 +65,9 @@ source has no value, the page says "not reported" or "No line published".
   reports, no news and no snap counts. Live scores (Phase 2) need another source.
 - **ESPN's public endpoints** are undocumented and unofficial. Third parties
   report terms limiting them to personal, non-commercial use, so they were not used.
-- **CollegeFootballData** needs a key. The free tier is 1,000 calls a month,
-  shared with the college basketball API (issue #2).
+- **CollegeFootballData** free tier: 1,000 calls a month, shared with college
+  basketball. No live scoreboard or play-by-play. Roster files carry no injury
+  status or depth chart.
 - **Upstream identity conflicts are real.** The import found cases where one
   provider id is attached to two different people, for example two players named
   Michael Carter sharing an ESPN id. The existing link is kept and each conflict
@@ -70,6 +100,8 @@ All tables are in `apps/web/src/db/schema.ts`. Migrations are in `apps/web/db/mi
 | `games`, `game_external_ids` | Current game state, plus ids for nflverse, GSIS, PFR and ESPN |
 | `game_snapshots` | Every observed change to status, score or kickoff |
 | `odds_snapshots` | Published lines, appended whenever they change |
+| `poll_snapshots` | College poll releases (AP, Coaches, CFP, FCS), appended when a release changes |
+| `player_links` | Links a college player record to the NFL record for the same athlete, with the method and evidence |
 
 Rule: entity rows hold the current state, and the `*_snapshots` tables hold every
 change with the ingest run that recorded it. Nothing historical is overwritten.
@@ -84,7 +116,7 @@ authentication arrive with the watchlist.
 |---|---|---|
 | `DATABASE_URL` | Yes | Postgres for the app and the importer |
 | `TEST_DATABASE_URL` | For integration tests | A separate database the tests are allowed to truncate |
-| `CFBD_API_KEY` | No (issue #2) | CollegeFootballData. Unset means college sections show "not connected" |
+| `CFBD_API_KEY` | For college data | CollegeFootballData. Unset means college sections say they aren't connected |
 
 ## Tests performed
 
@@ -122,10 +154,10 @@ authentication arrive with the watchlist.
 
 ## Recommended next steps
 
-1. Get the CFBD key and build the college adapter (issue #2), including
-   college-to-NFL identity matching on the existing `player_external_ids` map.
-2. Schedule the importer (cron or a hosted job, every few hours in season and
+1. Rotate the CFBD key: the current one was shared in a chat during setup.
+2. Schedule the importers (cron or a hosted job, every few hours in season and
    more often on game days) and alert when `/api/health` reports stale data.
 3. Choose a live-scores provider for Phase 2 and confirm its commercial terms.
-4. Confirm commercial terms for nflverse-derived data before launch.
-5. Make CI a required status check on `main` once the first run passes.
+4. Confirm commercial terms for nflverse and CollegeFootballData before launch.
+5. Link undrafted college players to NFL records (name, college and rookie year as evidence, held for review).
+

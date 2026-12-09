@@ -1,17 +1,28 @@
 import Link from "next/link";
 import type { GameListItem } from "@/data/nfl";
+import type { OddsRow } from "@/data/nfl";
 import { formatSpread, formatTotal } from "@/lib/lines";
 import { formatRecord, type TeamRecord } from "@/lib/records";
-import { formatKickoff } from "@/lib/time";
+import { formatKickoff, formatKickoffDate } from "@/lib/time";
 
-const TYPE_LABEL: Record<string, string> = { REG: "", WC: "Wild Card", DIV: "Divisional", CON: "Conference", SB: "Super Bowl" };
+const TYPE_LABEL: Record<string, string> = { REG: "", WC: "Wild Card", DIV: "Divisional", CON: "Conference", SB: "Super Bowl", POST: "Postseason" };
 
-export function GameTable({ games, records, caption, showLines = true }: {
-  games: GameListItem[];
+/** The fields the table needs; NFL and college game rows both satisfy it. */
+type Row = Pick<GameListItem, "id" | "slug" | "gameType" | "kickoffAt" | "status" | "homeScore" | "awayScore" | "overtime" | "neutralSite"
+  | "homeId" | "homeAbbr" | "homeName" | "homeNick" | "homeColor" | "awayId" | "awayAbbr" | "awayName" | "awayNick" | "awayColor">
+  & { odds: OddsRow | null; kickoffTbd?: boolean; notes?: string | null };
+
+export function GameTable({ games, records, caption, showLines = true, league = "nfl", ranks }: {
+  games: Row[];
   records: Map<number, TeamRecord>;
   caption: string;
   showLines?: boolean;
+  league?: "nfl" | "college";
+  /** Poll rank by team id, shown before the name (college). */
+  ranks?: Map<number, number>;
 }) {
+  const teamHref = (abbr: string) => (league === "nfl" ? `/nfl/teams/${abbr}` : `/college/teams/${abbr.replace(/^cfbd-/, "")}`);
+  const gameHref = (slug: string) => (league === "nfl" ? `/nfl/games/${slug}` : `/college/games/${slug}`);
   if (games.length === 0) return <p className="muted">No games found.</p>;
   return (
     <div className="scroll-x">
@@ -34,17 +45,17 @@ export function GameTable({ games, records, caption, showLines = true }: {
               <tr key={g.id}>
                 <td>
                   <div className="matchup">
-                    <TeamCell abbr={g.awayAbbr} name={g.awayNick ?? g.awayName} color={g.awayColor} rec={records.get(g.awayId)} won={awayWon} score={g.awayScore} />
-                    <TeamCell abbr={g.homeAbbr} name={g.homeNick ?? g.homeName} color={g.homeColor} rec={records.get(g.homeId)} won={homeWon} score={g.homeScore} at={!g.neutralSite} />
+                    <TeamCell href={teamHref(g.awayAbbr)} rank={ranks?.get(g.awayId)} name={g.awayNick ?? g.awayName} color={g.awayColor} rec={records.get(g.awayId)} won={awayWon} score={g.awayScore} />
+                    <TeamCell href={teamHref(g.homeAbbr)} rank={ranks?.get(g.homeId)} name={g.homeNick ?? g.homeName} color={g.homeColor} rec={records.get(g.homeId)} won={homeWon} score={g.homeScore} at={!g.neutralSite} />
                   </div>
                 </td>
                 <td>
                   {final ? (
                     <span className="chip chip--ok">Final{g.overtime ? " / OT" : ""}</span>
                   ) : (
-                    <span className="mono">{formatKickoff(g.kickoffAt)}</span>
+                    <span className="mono">{g.kickoffTbd ? formatKickoffDate(g.kickoffAt) : formatKickoff(g.kickoffAt)}</span>
                   )}
-                  {TYPE_LABEL[g.gameType] ? <span className="chip" style={{ marginLeft: "0.4rem" }}>{TYPE_LABEL[g.gameType]}</span> : null}
+                  {g.notes ? <span className="chip" style={{ marginLeft: "0.4rem" }}>{g.notes}</span> : TYPE_LABEL[g.gameType] ? <span className="chip" style={{ marginLeft: "0.4rem" }}>{TYPE_LABEL[g.gameType]}</span> : null}
                 </td>
                 {showLines && (
                   <td className="mono">
@@ -58,7 +69,7 @@ export function GameTable({ games, records, caption, showLines = true }: {
                     )}
                   </td>
                 )}
-                <td><Link href={`/nfl/games/${g.slug}`} aria-label={`${g.awayName} at ${g.homeName}, game details`}>Details</Link></td>
+                <td><Link href={gameHref(g.slug)} aria-label={`${g.awayName} at ${g.homeName}, game details`}>Details</Link></td>
               </tr>
             );
           })}
@@ -68,14 +79,14 @@ export function GameTable({ games, records, caption, showLines = true }: {
   );
 }
 
-function TeamCell({ abbr, name, color, rec, won, score, at }: {
-  abbr: string; name: string; color: string | null; rec?: TeamRecord; won: boolean; score: number | null; at?: boolean;
+function TeamCell({ href, name, color, rec, won, score, at, rank }: {
+  href: string; name: string; color: string | null; rec?: TeamRecord; won: boolean; score: number | null; at?: boolean; rank?: number;
 }) {
   return (
     <div className={`matchup__team${won ? " is-won" : ""}`}>
       <span className="team-dot" style={{ ["--c" as string]: color ?? undefined }} aria-hidden="true" />
       <span className="matchup__at dim" aria-hidden="true">{at ? "@" : ""}</span>
-      <Link href={`/nfl/teams/${abbr}`} className="matchup__name">{name}</Link>
+      <Link href={href} className="matchup__name">{rank ? <span className="rank">{rank}</span> : null}{name}</Link>
       <span className="dim mono">{formatRecord(rec)}</span>
       <span className="matchup__score mono">{score ?? ""}</span>
     </div>

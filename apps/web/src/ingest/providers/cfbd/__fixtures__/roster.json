@@ -1,0 +1,100 @@
+[
+ {
+  "id": "245322",
+  "firstName": "Marcus",
+  "lastName": "Patterson",
+  "team": "Kennesaw State",
+  "weight": 264,
+  "height": 75,
+  "jersey": 6,
+  "year": 1,
+  "position": "DL",
+  "homeCity": "Crestview",
+  "homeState": "FL",
+  "homeCountry": "USA",
+  "homeLatitude": 30.7621326,
+  "homeLongitude": -86.5705084,
+  "homeCountyFIPS": "12091",
+  "recruitIds": [
+   "255778"
+  ]
+ },
+ {
+  "id": "518520",
+  "firstName": "Nick",
+  "lastName": "Brown",
+  "team": "Utah",
+  "weight": 170,
+  "height": 72,
+  "jersey": 13,
+  "year": 1,
+  "position": "CB",
+  "homeCity": "Orem",
+  "homeState": "UT",
+  "homeCountry": "USA",
+  "homeLatitude": 40.2971825,
+  "homeLongitude": -111.694943,
+  "homeCountyFIPS": "49049",
+  "recruitIds": []
+ },
+ {
+  "id": "4030388",
+  "firstName": "Preston",
+  "lastName": "Carey",
+  "team": "Georgia",
+  "weight": 300,
+  "height": 76,
+  "jersey": 92,
+  "year": 1,
+  "position": "DL",
+  "homeCity": "Bradenton",
+  "homeState": "FL",
+  "homeCountry": "USA",
+  "homeLatitude": 27.4989278,
+  "homeLongitude": -82.5748194,
+  "homeCountyFIPS": "12081",
+  "recruitIds": [
+   "104143"
+  ]
+ },
+ {
+  "id": "4429028",
+  "firstName": "Chris",
+  "lastName": "Thompson Jr.",
+  "team": "Tulsa",
+  "weight": 245,
+  "height": 75,
+  "jersey": 6,
+  "year": 1,
+  "position": "LB",
+  "homeCity": "Desoto",
+  "homeState": "TX",
+  "homeCountry": "USA",
+  "homeLatitude": 32.6061241,
+  "homeLongitude": -96.865612653687,
+  "homeCountyFIPS": "48113",
+  "recruitIds": [
+   "118608"
+  ]
+ },
+ {
+  "id": "4429804",
+  "firstName": "Jimmy",
+  "lastName": "Calloway",
+  "team": "Tulsa",
+  "weight": 190,
+  "height": 72,
+  "jersey": 7,
+  "year": 1,
+  "position": "WR",
+  "homeCity": "Morrow",
+  "homeState": "GA",
+  "homeCountry": "USA",
+  "homeLatitude": 33.5831662,
+  "homeLongitude": -84.3393683,
+  "homeCountyFIPS": "13063",
+  "recruitIds": [
+   "118598"
+  ]
+ }
+]

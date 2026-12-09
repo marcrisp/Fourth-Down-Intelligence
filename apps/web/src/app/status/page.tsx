@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getSourceStatus } from "@/data/nfl";
-import { collegeConfigured, COLLEGE_ISSUE_URL } from "@/lib/college";
+import { cfbdFetcher, getUsage } from "@/ingest/college";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata = { title: "Data sources" };
@@ -27,7 +27,8 @@ async function Status() {
     <>
       {sources.map((s) => (
         <section key={s.key} className="panel" aria-labelledby={`s-${s.key}`}>
-          <header><h2 id={`s-${s.key}`}><a href={s.homepage}>{s.name}</a></h2><span className="label">NFL</span></header>
+          <header><h2 id={`s-${s.key}`}><a href={s.homepage}>{s.name}</a></h2><span className="label">{s.key === "cfbd" ? "College football" : "NFL"}</span></header>
+          {s.key === "cfbd" ? <Suspense fallback={null}><Quota /></Suspense> : null}
           <div className="body small muted">{s.licenseNote}</div>
           <div className="scroll-x">
             <table className="table">
@@ -61,13 +62,21 @@ async function Status() {
           </p>
         </section>
       ))}
-      <section className="panel" aria-labelledby="cfbd-h">
-        <header><h2 id="cfbd-h">CollegeFootballData</h2><span className="label">College football</span></header>
-        <div className="body small">
-          {collegeConfigured() ? "API key configured. The adapter isn't built yet." : "Not connected: no API key configured."} See{" "}
-          <a href={COLLEGE_ISSUE_URL}>issue #2</a>.
-        </div>
-      </section>
     </>
+  );
+}
+
+/** CFBD's /info endpoint reports the monthly quota and does not count against it. */
+async function Quota() {
+  const key = process.env.CFBD_API_KEY;
+  if (!key) return <div className="body small notice notice--warn">No CFBD_API_KEY configured, so college data can&apos;t refresh.</div>;
+  const u = await getUsage(cfbdFetcher(key)).catch(() => null);
+  if (!u) return <div className="body small notice notice--warn">Couldn&apos;t reach CollegeFootballData to check the quota.</div>;
+  const low = u.remainingCalls < 150;
+  return (
+      <div className={`body small${low ? " notice notice--warn" : ""}`}>
+        API quota: <strong>{u.remainingCalls}</strong> of {u.monthlyLimit} calls left this month ({u.tierName} tier), resets {formatTimestamp(new Date(u.resetAt))}.
+        {low ? " Running low: imports refuse to start when fewer than 100 would remain." : ""}
+      </div>
   );
 }

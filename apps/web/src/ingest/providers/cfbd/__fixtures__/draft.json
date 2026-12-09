@@ -1,0 +1,58 @@
+[
+ {
+  "collegeAthleteId": 4837248,
+  "nflAthleteId": 110770,
+  "collegeId": 84,
+  "collegeTeam": "Indiana",
+  "collegeConference": "Big Ten",
+  "nflTeamId": 13,
+  "nflTeam": "Las Vegas",
+  "year": 2026,
+  "overall": 1,
+  "round": 1,
+  "pick": 1,
+  "name": "Fernando Mendoza",
+  "position": "Quarterback",
+  "height": 76,
+  "weight": 236,
+  "preDraftRanking": 2,
+  "preDraftPositionRanking": 1,
+  "preDraftGrade": 92,
+  "hometownInfo": {
+   "city": "Miami",
+   "state": "FL",
+   "country": "USA",
+   "latitude": "25.7742658",
+   "longitude": "-80.1936589",
+   "countyFips": "12086"
+  }
+ },
+ {
+  "collegeAthleteId": 4685248,
+  "nflAthleteId": 109531,
+  "collegeId": 2641,
+  "collegeTeam": "Texas Tech",
+  "collegeConference": "Big 12",
+  "nflTeamId": 20,
+  "nflTeam": "New York",
+  "year": 2026,
+  "overall": 2,
+  "round": 1,
+  "pick": 2,
+  "name": "David Bailey",
+  "position": "Defensive Edge",
+  "height": 75,
+  "weight": 251,
+  "preDraftRanking": 3,
+  "preDraftPositionRanking": 1,
+  "preDraftGrade": 92,
+  "hometownInfo": {
+   "city": "Irvine",
+   "state": "CA",
+   "country": "USA",
+   "latitude": "33.6856969",
+   "longitude": "-117.8259819",
+   "countyFips": "06059"
+  }
+ }
+]

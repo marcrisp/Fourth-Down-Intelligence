@@ -26,20 +26,25 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
       {q.trim().length < 2 ? (
         <p className="muted">Type at least two letters of a player&apos;s name in the search box above.</p>
       ) : rows.length === 0 ? (
-        <p className="muted">No NFL players found in the imported seasons. College players arrive with issue #2.</p>
+        <p className="muted">No NFL or college players found in the imported seasons.</p>
       ) : (
         <section className="panel">
           <div className="scroll-x">
             <table className="table">
               <caption className="vh">Search results</caption>
-              <thead><tr><th scope="col">Player</th><th scope="col">Pos</th><th scope="col">Latest team</th><th scope="col">Status</th></tr></thead>
+              <thead><tr><th scope="col">Player</th><th scope="col">League</th><th scope="col">Pos</th><th scope="col">Latest team</th><th scope="col">Status</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <th scope="row" style={{ fontWeight: 500 }}><Link href={`/nfl/players/${r.id}`}>{r.full_name}</Link></th>
+                    <th scope="row" style={{ fontWeight: 500 }}><Link href={r.league === "NFL" ? `/nfl/players/${r.id}` : `/college/players/${r.id}`}>{r.full_name}</Link></th>
+                    <td><span className="chip">{r.league === "NFL" ? "NFL" : "College"}</span></td>
                     <td>{r.position}</td>
-                    <td>{r.team_abbr ? <Link href={`/nfl/teams/${r.team_abbr}`}>{r.team_abbr}</Link> : "n/a"} <span className="dim mono">{r.season ?? ""}</span></td>
-                    <td>{STATUS_LABEL[r.status ?? ""] ?? r.status ?? "n/a"}</td>
+                    <td>
+                      {r.team_abbr ? (
+                        <Link href={r.league === "NFL" ? `/nfl/teams/${r.team_abbr}` : `/college/teams/${r.team_abbr.replace(/^cfbd-/, "")}`}>{r.league === "NFL" ? r.team_abbr : r.team_name}</Link>
+                      ) : "n/a"} <span className="dim mono">{r.season ?? ""}</span>
+                    </td>
+                    <td>{r.league === "NFL" ? STATUS_LABEL[r.status ?? ""] ?? r.status ?? "n/a" : ""}</td>
                   </tr>
                 ))}
               </tbody>
