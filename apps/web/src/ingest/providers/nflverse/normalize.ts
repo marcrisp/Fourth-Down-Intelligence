@@ -14,7 +14,7 @@ export const SOURCE = {
   name: "nflverse",
   homepage: "https://github.com/nflverse/nflverse-data",
   licenseNote:
-    "nflverse code is MIT-licensed. The NFL data it distributes belongs to its respective owners and is governed by their terms. Schedules are maintained by Lee Sharpe (nfldata). Not a live feed.",
+    "nflverse-data releases are licensed CC-BY-4.0 (attribution required). Schedules come from Lee Sharpe's nfldata. The repository does not state who owns the underlying NFL data, so commercial use is pending review. Not a live feed.",
 } as const;
 
 const BASE = "https://github.com/nflverse/nflverse-data/releases/download";

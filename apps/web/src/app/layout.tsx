@@ -26,9 +26,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div id="content">{children}</div>
         <footer className="site-footer wrap">
           <p>
-            Fourth Down Intelligence is a working name. Not affiliated with the NFL, the NCAA, any team or sportsbook. NFL data
-            from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>; see <a href="/status">data sources</a> for
-            terms and update times.
+            Fourth Down Intelligence is a working name. Not affiliated with the NFL, the NCAA, any conference, team or sportsbook.
+            NFL data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC-BY-4.0). College data provided by{" "}
+            <a href="https://collegefootballdata.com">CollegeFootballData.com</a>. See <a href="/status">data sources</a> for terms
+            and update times.
           </p>
         </footer>
       </body>

@@ -9,7 +9,7 @@ export const SOURCE = {
   name: "CollegeFootballData",
   homepage: "https://collegefootballdata.com",
   licenseNote:
-    "Data from the CollegeFootballData API (api.collegefootballdata.com), used with an API key under its terms. Free tier: 1,000 calls a month shared with the college basketball API. Not a live feed on this tier.",
+    "Data provided by CollegeFootballData.com. Commercial use is permitted under its terms; the data may not be redistributed as a standalone dataset, raw feed or mirror, or presented as official NCAA data. Free tier: 1,000 calls a month shared with college basketball. Not a live feed on this tier.",
 } as const;
 
 const BASE = "https://api.collegefootballdata.com";
