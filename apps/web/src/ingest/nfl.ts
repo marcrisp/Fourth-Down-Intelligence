@@ -179,7 +179,7 @@ async function writeRoster(tx: Tx, rows: RosterRow[], runId: number) {
       SELECT DISTINCT ON (player_id) player_id, team_id, week, game_type, position, depth_chart_position, jersey_number, status, status_detail
       FROM roster_snapshots WHERE season = ${season} ORDER BY player_id, captured_at DESC, id DESC`);
     for (const p of prev) {
-      latest.set(p.player_id, fingerprint([p.team_id, p.week, p.game_type, p.position, p.depth_chart_position, p.jersey_number, p.status, p.status_detail]));
+      latest.set(p.player_id, fingerprint([p.team_id, p.position, p.depth_chart_position, p.jersey_number, p.status, p.status_detail]));
     }
   }
   const inserts = [];
@@ -190,7 +190,8 @@ async function writeRoster(tx: Tx, rows: RosterRow[], runId: number) {
       continue;
     }
     const playerId = byGsis.get(e.gsisId)!;
-    const fp = fingerprint([teamId, e.week, e.gameType, e.position, e.depthChartPosition, e.jerseyNumber, e.status, e.statusDetail]);
+    // The file's "week" only says how current the file is; a new week with nothing else changed is not a roster change.
+    const fp = fingerprint([teamId, e.position, e.depthChartPosition, e.jerseyNumber, e.status, e.statusDetail]);
     if (latest.get(playerId) === fp) continue;
     latest.set(playerId, fp);
     inserts.push({

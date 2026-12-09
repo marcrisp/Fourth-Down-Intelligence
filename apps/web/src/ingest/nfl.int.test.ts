@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb, type DB } from "@/db/client";
-import { URLS } from "./providers/nflverse/normalize";
+import { URLS, readCsv } from "./providers/nflverse/normalize";
 import { ingestNfl } from "./nfl";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -71,6 +71,18 @@ describe.skipIf(!url)("ingestNfl against Postgres", () => {
       { status: "scheduled", home: null, away: null },
       { status: "final", home: 20, away: 24 },
     ]);
+  });
+
+  it("ignores a new 'as of' week but records a real roster change", async () => {
+    const before = await count("roster_snapshots");
+    const rows = readCsv(files[URLS.roster(2026)]);
+    const cols = Object.keys(rows[0]);
+    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    // Every player's "as of" week moves on (file refreshed); one player's status really changes.
+    const edited = rows.map((r, i) => ({ ...r, week: String(Number(r.week) + 1), status: i === 0 ? (r.status === "RES" ? "ACT" : "RES") : r.status }));
+    files[URLS.roster(2026)] = [cols.join(","), ...edited.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n";
+    await run();
+    expect(await count("roster_snapshots")).toBe(before + 1);
   });
 
   it("records a failed run and writes nothing when the file is malformed", async () => {

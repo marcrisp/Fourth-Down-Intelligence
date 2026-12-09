@@ -2,6 +2,13 @@
  * Runs one dataset import and records it in ingest_runs: fetch, hash, skip if
  * unchanged, validate, write, and mark the run success / unchanged / failed.
  * A failed run never leaves partial writes: the write happens in a transaction.
+ *
+ * Runs of the same provider never overlap: each dataset run holds a Postgres
+ * advisory lock keyed on the source. A run that finds the lock taken returns
+ * status "locked" and records nothing, so two simultaneous triggers (cron,
+ * manual, retry) produce exactly one run, whatever the scheduler. The lock is
+ * per source, not per dataset, because a provider's datasets update the same
+ * rows (rosters and player details both write players) and would deadlock.
  */
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -14,7 +21,7 @@ export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 
 export interface DatasetResult {
   dataset: string;
-  status: "success" | "unchanged" | "failed";
+  status: "success" | "unchanged" | "failed" | "locked";
   rowsRead: number;
   rowsRejected: number;
   rowsWritten: number;
@@ -40,6 +47,28 @@ export interface RunOptions<T> {
 }
 
 export async function runDataset<T>(o: RunOptions<T>): Promise<DatasetResult> {
+  const key = `ingest:${o.sourceKey}`;
+  // Session-level advisory locks belong to one connection, so hold a dedicated one for the run.
+  const conn = await o.db.$client.reserve();
+  try {
+    const [{ locked }] = await conn<{ locked: boolean }[]>`SELECT pg_try_advisory_lock(hashtext(${key})) AS locked`;
+    if (!locked) {
+      return {
+        dataset: o.dataset, status: "locked", rowsRead: 0, rowsRejected: 0, rowsWritten: 0,
+        warnings: [`Another ${o.sourceKey} run is in progress; ${o.dataset} was skipped this time.`],
+      };
+    }
+    try {
+      return await runLocked(o);
+    } finally {
+      await conn`SELECT pg_advisory_unlock(hashtext(${key}))`;
+    }
+  } finally {
+    conn.release();
+  }
+}
+
+async function runLocked<T>(o: RunOptions<T>): Promise<DatasetResult> {
   const [run] = await o.db
     .insert(ingestRuns)
     .values({ sourceKey: o.sourceKey, dataset: o.dataset, sourceUrl: o.url, status: "running" })
