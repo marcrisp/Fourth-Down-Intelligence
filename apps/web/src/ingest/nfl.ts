@@ -5,14 +5,15 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
 import {
-  coaches, conferences, dataSources, gameExternalIds, games, gameSnapshots, leagues, oddsSnapshots,
+  coaches, conferences, gameExternalIds, games, gameSnapshots, oddsSnapshots,
   playerExternalIds, players, rosterSnapshots, teamCoachSeasons, teamExternalIds, teams,
 } from "@/db/schema";
 import { fetchText as defaultFetch } from "./http";
 import {
   GameRow, PlayerRow, RosterRow, SOURCE, TeamRow, URLS, fingerprint, normalizeGame, normalizeRosterRow, normalizeTeams,
 } from "./providers/nflverse/normalize";
-import { runDataset, type DatasetResult, type Tx } from "./runner";
+import { dataset, runAdapter, type ProviderAdapter } from "./contract";
+import type { DatasetResult, Tx } from "./runner";
 
 const LEAGUE = "NFL";
 
@@ -25,48 +26,32 @@ export interface IngestNflOptions {
   now?: Date;
 }
 
-export async function ensureReferenceData(db: DB) {
-  await db
-    .insert(leagues)
-    .values([{ id: "NFL", name: "National Football League" }, { id: "NCAAF", name: "NCAA Football" }])
-    .onConflictDoNothing();
-  await db
-    .insert(dataSources)
-    .values({ key: SOURCE.key, name: SOURCE.name, homepage: SOURCE.homepage, licenseNote: SOURCE.licenseNote })
-    .onConflictDoUpdate({ target: dataSources.key, set: { licenseNote: SOURCE.licenseNote, homepage: SOURCE.homepage } });
-}
+/** nflverse: public release files, no auth. Teams first (everything else maps onto them). */
+export const nflverseAdapter: ProviderAdapter<IngestNflOptions> = {
+  source: SOURCE,
+  fetcher: () => (u) => defaultFetch(u),
+  datasets: ({ opts }) => {
+    const seasonSet = new Set(opts.seasons);
+    return [
+      dataset({ name: "teams", url: URLS.teams, schema: TeamRow, critical: true, write: writeTeams }),
+      ...[...opts.seasons].sort().map((season) =>
+        dataset({ name: `rosters:${season}`, url: URLS.roster(season), schema: RosterRow, write: writeRoster }),
+      ),
+      ...(opts.skipPlayerDetails
+        ? []
+        : [dataset({ name: "players", url: URLS.players, schema: PlayerRow, maxRejectRate: 0.05, write: writePlayerDetails })]),
+      dataset({
+        name: "games",
+        url: URLS.games,
+        schema: GameRow,
+        write: (tx, rows, runId) => writeGames(tx, rows.filter((r) => seasonSet.has(r.season)), runId, opts.now ?? new Date()),
+      }),
+    ];
+  },
+};
 
-export async function ingestNfl(db: DB, opts: IngestNflOptions): Promise<DatasetResult[]> {
-  const fetchText = opts.fetchText ?? ((u: string) => defaultFetch(u));
-  const common = { db, sourceKey: SOURCE.key, fetchText, force: opts.force };
-  await ensureReferenceData(db);
-  const results: DatasetResult[] = [];
-
-  const teamsResult = await runDataset({ ...common, dataset: "teams", url: URLS.teams, schema: TeamRow, write: writeTeams });
-  results.push(teamsResult);
-  if (teamsResult.status === "failed") return results; // nothing else can be mapped without teams
-
-  for (const season of [...opts.seasons].sort()) {
-    results.push(
-      await runDataset({ ...common, dataset: `rosters:${season}`, url: URLS.roster(season), schema: RosterRow, write: writeRoster }),
-    );
-  }
-  if (!opts.skipPlayerDetails) {
-    results.push(
-      await runDataset({ ...common, dataset: "players", url: URLS.players, schema: PlayerRow, maxRejectRate: 0.05, write: writePlayerDetails }),
-    );
-  }
-  const seasonSet = new Set(opts.seasons);
-  results.push(
-    await runDataset({
-      ...common,
-      dataset: "games",
-      url: URLS.games,
-      schema: GameRow,
-      write: (tx, rows, runId) => writeGames(tx, rows.filter((r) => seasonSet.has(r.season)), runId, opts.now ?? new Date()),
-    }),
-  );
-  return results;
+export function ingestNfl(db: DB, opts: IngestNflOptions): Promise<DatasetResult[]> {
+  return runAdapter(db, nflverseAdapter, opts);
 }
 
 // --------------------------------------------------------------------- teams

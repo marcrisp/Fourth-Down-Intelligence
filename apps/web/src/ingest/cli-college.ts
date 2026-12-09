@@ -31,7 +31,7 @@ async function main() {
   const force = args.includes("--force");
 
   if (args.includes("--plan")) {
-    const plan = await planCollegeCalls(db(), { seasons, draftYears, force });
+    const plan = await planCollegeCalls(db(), { apiKey, seasons, draftYears, force });
     const usage = await getUsage(cfbdFetcher(apiKey));
     console.log(`Would use up to ${plan.calls} calls (draft years to fetch: ${plan.draftYears.join(", ") || "none"}). Quota: ${usage.remainingCalls} of ${usage.monthlyLimit} left, resets ${usage.resetAt}.`);
     await db().$client.end();
