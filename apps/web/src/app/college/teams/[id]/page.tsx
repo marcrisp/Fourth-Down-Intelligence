@@ -6,7 +6,7 @@ import {
   getCollegeCurrentWeek, getCollegeRecords, getCollegeRoster, getCollegeTeam, getCollegeTeamCoaches, getCollegeTeamSchedule, getRankMap, getSchoolNflAlumni,
 } from "@/data/college";
 import { formatRecord, formatSplit } from "@/lib/records";
-import { formatTimestamp } from "@/lib/time";
+import { DataTable, Panel, Stat, StatGrid, Timestamp } from "@/components/ui";
 
 export default function Page({ params }: PageProps<"/college/teams/[id]">) {
   return (
@@ -42,24 +42,22 @@ async function Team({ params }: { params: PageProps<"/college/teams/[id]">["para
           <p className="label">{team.conference ?? "Independent"} · {team.classification?.toUpperCase() ?? "Non-NCAA opponent"}{team.city ? ` · ${team.city}, ${team.state}` : ""}</p>
           <h1>{rank ? <span className="rank big">{rank}</span> : null}{team.name}{team.nickname ? <span className="muted"> {team.nickname}</span> : null}</h1>
         </div>
-        <dl className="facts">
-          <div><dt>{season} record</dt><dd>{formatRecord(rec)}</dd></div>
-          <div><dt>Conference</dt><dd>{rec ? formatSplit(rec.division) : "0-0"}</dd></div>
-          <div><dt>Home / away</dt><dd>{rec ? `${formatSplit(rec.home)} / ${formatSplit(rec.away)}` : "0-0"}</dd></div>
-          <div><dt>AP rank</dt><dd>{rank ?? "Unranked"}</dd></div>
-          <div><dt>Head coach</dt><dd>{coach?.name ?? "Not reported"}</dd></div>
-          <div><dt>Stadium</dt><dd>{team.venueName ?? "Not reported"}</dd></div>
-        </dl>
+        <StatGrid>
+          <Stat label={<>{season} record</>}>{formatRecord(rec)}</Stat>
+          <Stat label={<>Conference</>}>{rec ? formatSplit(rec.division) : "0-0"}</Stat>
+          <Stat label={<>Home / away</>}>{rec ? `${formatSplit(rec.home)} / ${formatSplit(rec.away)}` : "0-0"}</Stat>
+          <Stat label={<>AP rank</>}>{rank ?? "Unranked"}</Stat>
+          <Stat label={<>Head coach</>}>{coach?.name ?? "Not reported"}</Stat>
+          <Stat label={<>Stadium</>}>{team.venueName ?? "Not reported"}</Stat>
+        </StatGrid>
       </div>
 
       <div className="grid-2">
-        <section className="panel" aria-labelledby="sched-h">
-          <header><h2 id="sched-h">{season} schedule and results</h2></header>
+        <Panel id="sched" title={<>{season} schedule and results</>}>
           <GameTable league="college" games={schedule} records={records} ranks={ranks} caption={`${team.name} ${season} schedule`} showLines={false} />
-        </section>
+        </Panel>
         <div className="stack">
-          <section className="panel" aria-labelledby="draft-h">
-            <header><h2 id="draft-h">In the NFL</h2><span className="label">Drafted, linked</span></header>
+          <Panel id="draft" title={<>In the NFL</>} aside={<><span className="label">Drafted, linked</span></>}>
             <div className="body">
               {alumni.length === 0 ? <p className="muted small">No drafted players from {team.name} linked in the imported draft years.</p> : (
                 <ul className="plain small">
@@ -73,24 +71,20 @@ async function Team({ params }: { params: PageProps<"/college/teams/[id]">["para
               )}
               <p className="dim small" style={{ marginTop: "0.6rem" }}>From CFBD draft records matched to NFL rosters. Undrafted players aren&apos;t linked yet.</p>
             </div>
-          </section>
-          <section className="panel" aria-labelledby="coach-h">
-            <header><h2 id="coach-h">Head coaches</h2></header>
+          </Panel>
+          <Panel id="coach" title={<>Head coaches</>}>
             <div className="body">
               {coachRows.length === 0 ? <p className="muted small">No coaching data.</p> : (
                 <ul className="plain small">{coachRows.map((c) => <li key={`${c.season}-${c.name}`}><span className="mono dim">{c.season}</span> {c.name}</li>)}</ul>
               )}
             </div>
-          </section>
+          </Panel>
         </div>
       </div>
 
-      <section className="panel" aria-labelledby="roster-h">
-        <header><h2 id="roster-h">{season} roster</h2><span className="label">{roster.length} players · as of {formatTimestamp(rosterAt)}</span></header>
+      <Panel id="roster" title={<>{season} roster</>} aside={<><span className="label">{roster.length} players · as of <Timestamp date={rosterAt} /></span></>}>
         {roster.length === 0 ? <div className="body muted">No roster imported for {season}.</div> : (
-          <div className="scroll-x">
-            <table className="table">
-              <caption className="vh">{team.name} roster</caption>
+          <DataTable caption={<>{team.name} roster</>}>
               <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Pos</th><th scope="col">Class</th><th scope="col">Ht / Wt</th><th scope="col">Hometown</th></tr></thead>
               <tbody>
                 {roster.map((p) => (
@@ -107,11 +101,10 @@ async function Team({ params }: { params: PageProps<"/college/teams/[id]">["para
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
         )}
         <p className="table-note">Roster as published by CollegeFootballData. Injury status and depth charts aren&apos;t in this source; transfer portal activity arrives in Phase 2.</p>
-      </section>
+      </Panel>
     </>
   );
 }

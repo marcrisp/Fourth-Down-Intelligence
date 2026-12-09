@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { PollRelease } from "@/data/college";
 import { formatRecord, type TeamRecord } from "@/lib/records";
-import { formatTimestamp } from "@/lib/time";
+import { DataTable, Timestamp } from "@/components/ui";
 
 export function PollTable({ release, records, limit }: { release: PollRelease; records: Map<number, TeamRecord>; limit?: number }) {
   const rows = limit ? release.entries.slice(0, limit) : release.entries;
@@ -9,9 +9,7 @@ export function PollTable({ release, records, limit }: { release: PollRelease; r
   const voted = release.poll !== "Playoff Committee Rankings";
   return (
     <>
-      <div className="scroll-x">
-        <table className="table">
-          <caption className="vh">{release.poll}, {release.season} week {release.week}</caption>
+      <DataTable caption={<>{release.poll}, {release.season} week {release.week}</>}>
           <thead>
             <tr><th scope="col" className="r">#</th><th scope="col">Team</th><th scope="col" className="r">Record</th>{voted && <><th scope="col" className="r">Points</th><th scope="col" className="r">1st</th></>}</tr>
           </thead>
@@ -28,10 +26,9 @@ export function PollTable({ release, records, limit }: { release: PollRelease; r
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </DataTable>
       <p className="table-note">
-        {release.poll}, {release.seasonType === "postseason" ? "postseason" : `week ${release.week}`}. Recorded {formatTimestamp(release.capturedAt)} from CollegeFootballData.
+        {release.poll}, {release.seasonType === "postseason" ? "postseason" : `week ${release.week}`}. Recorded <Timestamp date={release.capturedAt} /> from CollegeFootballData.
         {voted ? "" : " The committee ranks teams without votes, so there are no points."}
       </p>
     </>

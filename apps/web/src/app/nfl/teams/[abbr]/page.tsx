@@ -7,7 +7,7 @@ import {
   ROSTER_GROUPS, STATUS_LABEL, getCurrentWeek, getRecords, getTeam, getTeamCoaches, getTeamRoster, getTeamSchedule,
 } from "@/data/nfl";
 import { formatRecord, formatSplit } from "@/lib/records";
-import { formatTimestamp } from "@/lib/time";
+import { Panel, Stat, StatGrid, Timestamp } from "@/components/ui";
 
 export default function TeamPage({ params }: PageProps<"/nfl/teams/[abbr]">) {
   return (
@@ -40,12 +40,12 @@ async function Team({ params }: { params: PageProps<"/nfl/teams/[abbr]">["params
           <p className="label">{team.division} · {team.conference}</p>
           <h1>{team.name}</h1>
         </div>
-        <dl className="facts">
-          <div><dt>{season} record</dt><dd>{formatRecord(rec)}</dd></div>
-          <div><dt>Home</dt><dd>{rec ? formatSplit(rec.home) : "0-0"}</dd></div>
-          <div><dt>Away</dt><dd>{rec ? formatSplit(rec.away) : "0-0"}</dd></div>
-          <div><dt>Division</dt><dd>{rec ? formatSplit(rec.division) : "0-0"}</dd></div>
-          <div><dt>Head coach</dt><dd>{headCoach?.name ?? "Not reported"}</dd></div>
+        <StatGrid>
+          <Stat label={<>{season} record</>}>{formatRecord(rec)}</Stat>
+          <Stat label={<>Home</>}>{rec ? formatSplit(rec.home) : "0-0"}</Stat>
+          <Stat label={<>Away</>}>{rec ? formatSplit(rec.away) : "0-0"}</Stat>
+          <Stat label={<>Division</>}>{rec ? formatSplit(rec.division) : "0-0"}</Stat>
+          <Stat label={<>Head coach</>}>{headCoach?.name ?? "Not reported"}</Stat>
           <div>
             <dt>Last {last5.length}</dt>
             <dd className="form">
@@ -57,18 +57,16 @@ async function Team({ params }: { params: PageProps<"/nfl/teams/[abbr]">["params
               })}
             </dd>
           </div>
-        </dl>
+        </StatGrid>
       </div>
 
       <div className="grid-2">
-        <section className="panel" aria-labelledby="sched-h">
-          <header><h2 id="sched-h">{season} schedule and results</h2></header>
+        <Panel id="sched" title={<>{season} schedule and results</>}>
           <GameTable games={schedule} records={records} caption={`${team.name} ${season} schedule`} />
-        </section>
+        </Panel>
 
         <div className="stack">
-          <section className="panel" aria-labelledby="coach-h">
-            <header><h2 id="coach-h">Head coaches</h2><span className="label">From game records</span></header>
+          <Panel id="coach" title={<>Head coaches</>} aside={<><span className="label">From game records</span></>}>
             <div className="body">
               {coachRows.length === 0 ? <p className="muted">No coaching data imported.</p> : (
                 <ul className="plain">
@@ -77,20 +75,19 @@ async function Team({ params }: { params: PageProps<"/nfl/teams/[abbr]">["params
               )}
               <p className="dim small" style={{ marginTop: "0.75rem" }}>Assistant staff isn&apos;t in the current data source.</p>
             </div>
-          </section>
-          <section className="panel" aria-labelledby="later-h">
-            <header><h2 id="later-h">Team stats, news, betting trends, fantasy players</h2></header>
+          </Panel>
+          <Panel id="later" title={<>Team stats, news, betting trends, fantasy players</>}>
             <div className="body">
               <Unavailable title="Not built yet.">Team statistics and news arrive in Phase 2, fantasy in Phase 3, betting trends in Phase 4.</Unavailable>
             </div>
-          </section>
+          </Panel>
         </div>
       </div>
 
       <section className="panel" aria-labelledby="roster-h">
         <header>
           <h2 id="roster-h">{season} roster</h2>
-          <span className="label">Roster as of {formatTimestamp(rosterUpdated)}</span>
+          <span className="label">Roster as of <Timestamp date={rosterUpdated} /></span>
         </header>
         {roster.length === 0 ? <div className="body muted">No roster data imported for {season}.</div> : (
           ROSTER_GROUPS.map((grp) => {
