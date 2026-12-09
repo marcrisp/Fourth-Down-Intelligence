@@ -1,0 +1,65 @@
+/* ============================================================================
+   Fourth Down Intelligence: brand tokens
+   ----------------------------------------------------------------------------
+   "Fourth Down Intelligence" is a working name. Everything brand-specific lives
+   in this file (colour, type, radius) plus the wordmark markup in index.html,
+   which is marked BRAND. The future platform can import this file as-is and
+   map its own components onto the --fd-* tokens.
+
+   The --sc-* lines at the bottom map the brand onto the scroll engine. They are
+   the only place the landing page and the brand meet.
+   ========================================================================== */
+
+:root {
+  /* Night-game grounds. Hard cuts between chapters, one family. */
+  --fd-night:      #07090a;   /* hero, stadium sky                     */
+  --fd-wire-room:  #0a0c0e;   /* the noise chapter, cooler             */
+  --fd-locker:     #0e0c0a;   /* player chapter, warm dark             */
+  --fd-turf:       #08100b;   /* fantasy chapter, turf in shadow       */
+  --fd-silence:    #040505;   /* the authored pause                    */
+  --fd-booth:      #090b0e;   /* the peak, broadcast booth             */
+  --fd-desk:       #0b0b09;   /* betting research, neutral             */
+  --fd-chalk:      #eceee6;   /* light chapters: field chalk, paper     */
+  --fd-chalk-2:    #e1e4da;
+
+  --fd-surface:    #12161a;
+  --fd-surface-2:  #181d21;
+  --fd-ink:        #eef0ea;   /* chalk white                           */
+  --fd-ink-soft:   #a3aca5;   /* tinted toward turf, never flat grey   */
+  --fd-ink-dim:    #7c867f;
+  --fd-ink-dark:   #121411;   /* ink on chalk                          */
+  --fd-ink-dark-soft: #4a5048;
+
+  /* ONE accent hue: the broadcast first-down line. Two stops, keyed to ground. */
+  --fd-line:       #f2c230;   /* on dark grounds                       */
+  --fd-line-ink:   #121006;   /* text on the line colour               */
+  --fd-line-deep:  #7a5a00;   /* same hue, for chalk grounds (4.5:1+)  */
+
+  /* Data states. Used only inside data, never as decoration. */
+  --fd-up:   #8fd19e;
+  --fd-down: #f0a08a;
+
+  --fd-font-display: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --fd-font-text:    "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fd-font-mono:    "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fd-display-wdth: 88;      /* Archivo width axis: broadcast, a touch narrow */
+
+  --fd-r: 4px;                /* one radius scale, square-ish, held page-wide */
+  --fd-r-lg: 8px;
+}
+
+/* Engine mapping */
+:root {
+  --sc-canvas:     var(--fd-night);
+  --sc-surface:    var(--fd-surface);
+  --sc-ink:        var(--fd-ink);
+  --sc-ink-soft:   var(--fd-ink-soft);
+  --sc-accent:     var(--fd-line);
+  --sc-accent-ink: var(--fd-line-ink);
+  --sc-font-display: var(--fd-font-display);
+  --sc-font-text:    var(--fd-font-text);
+  --sc-font-mono:    var(--fd-font-mono);
+  --sc-r-sm: var(--fd-r);
+  --sc-r-md: var(--fd-r-lg);
+  --sc-shadow-color: 200 30% 2%;
+}

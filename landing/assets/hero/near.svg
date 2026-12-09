@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" preserveAspectRatio="xMidYMid slice">
+  <!-- PLACEHOLDER near plane: out-of-focus sideline turf. Solid below its silhouette. Swap for an alpha cutout of foreground grass. -->
+  <defs>
+    <filter id="dof" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14301d"/>
+      <stop offset="1" stop-color="#060c08"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#dof)">
+    <!-- silhouette dips under the marker (x≈400) and rises at both edges -->
+    <path d="M-40 1250 C 140 1230, 300 1300, 470 1330 C 620 1350, 760 1290, 940 1240 C 1060 1205, 1160 1200, 1240 1190 L1240 1540 L-40 1540 Z" fill="url(#g)"/>
+    <g fill="#1b3d25">
+      <path d="M40 1260 q 10 -70 22 -96 q -2 50 6 98 z"/>
+      <path d="M130 1258 q 14 -60 34 -80 q -12 40 -14 86 z"/>
+      <path d="M560 1340 q 6 -54 20 -74 q -4 40 2 78 z"/>
+      <path d="M700 1318 q 12 -66 30 -88 q -10 50 -8 92 z"/>
+      <path d="M880 1262 q 8 -76 26 -104 q -6 56 0 108 z"/>
+      <path d="M1010 1226 q 14 -70 32 -92 q -12 50 -10 96 z"/>
+      <path d="M1120 1206 q 6 -80 22 -110 q -2 60 4 114 z"/>
+    </g>
+    <g fill="#2a5a38" opacity="0.6">
+      <path d="M90 1262 q 18 -50 40 -60 q -16 30 -18 64 z"/>
+      <path d="M940 1246 q 10 -60 28 -76 q -8 40 -6 80 z"/>
+    </g>
+  </g>
+</svg>
