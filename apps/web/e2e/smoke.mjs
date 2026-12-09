@@ -36,9 +36,13 @@ for (const vp of [{ width: 1440, height: 900, tag: "desktop" }, { width: 390, he
   const page = await browser.newPage({ viewport: vp });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // The intended 404 documents log "Failed to load resource" in the console; any other failed request is an error.
+  page.on("console", (m) => m.type() === "error" && !/Failed to load resource: .* 404/.test(m.text()) && errors.push(m.text()));
+  page.on("response", (r) => r.status() >= 400 && r.request().resourceType() !== "document" && errors.push(`${r.status()} ${r.url()}`));
   for (const [path, h1, body] of ROUTES) {
-    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
+    const expected = /Not found/.test(h1.source) ? 404 : 200;
+    assert.equal(res?.status(), expected, `${vp.tag} ${path}: HTTP ${res?.status()}, expected ${expected}`);
     const heading = (await page.locator("main:visible h1").first().textContent())?.trim() ?? "";
     assert.match(heading, h1, `${vp.tag} ${path}: h1 was "${heading}"`);
     const text = await page.locator("main:visible").innerText();
