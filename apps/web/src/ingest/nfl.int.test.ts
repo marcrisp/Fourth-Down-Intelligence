@@ -79,7 +79,7 @@ describe.skipIf(!url)("ingestNfl against Postgres", () => {
     const cols = Object.keys(rows[0]);
     const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
     // Every player's "as of" week moves on (file refreshed); one player's status really changes.
-    const edited = rows.map((r, i) => ({ ...r, week: String(Number(r.week) + 1), status: i === 0 ? (r.status === "RES" ? "ACT" : "RES") : r.status }));
+    const edited: Record<string, string>[] = rows.map((r, i) => ({ ...r, week: String(Number(r.week) + 1), status: i === 0 ? (r.status === "RES" ? "ACT" : "RES") : r.status }));
     files[URLS.roster(2026)] = [cols.join(","), ...edited.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n";
     await run();
     expect(await count("roster_snapshots")).toBe(before + 1);
