@@ -8,3 +8,5 @@ landing/lab/mobile/
 landing/lab/compact/
 landing/lab/reduced/
 *.log
+apps/web/.next/
+*.tsbuildinfo

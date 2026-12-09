@@ -5,7 +5,8 @@ analytics, fantasy projections and betting research, connected so every number
 can explain why it moved.
 
 **Fourth Down Intelligence is a working name.** The platform is in development.
-Nothing in this repository calls a live data source yet.
+Phase 1 (NFL foundation) imports real NFL data from nflverse. It is not a live
+feed, and college football is not connected yet ([issue #2](https://github.com/marcrisp/Fourth-Down-Intelligence/issues/2)).
 
 ![Desktop hero](docs/screenshots/desktop-hero.jpg)
 
@@ -13,12 +14,28 @@ Nothing in this repository calls a live data source yet.
 
 | Path | What it is | Status |
 |---|---|---|
+| [`apps/web/`](apps/web) | The platform app: Next.js, PostgreSQL, Drizzle. NFL schedules, teams, players, games and the dashboard | Phase 1 built, tested |
 | [`landing/`](landing) | The marketing landing page. Static HTML, CSS and JS, no build step | Built, tested |
 | [`landing/brand/tokens.css`](landing/brand/tokens.css) | Brand tokens: colours, type, radius. The one place to rebrand | Shared with the future platform |
 | [`landing/css/components.css`](landing/css/components.css) | Reusable components: button, wordmark, Illustrative badge, source stamp, Why button, segmented control, field, explanation panel | Shared with the future platform |
-| [`docs/PLATFORM-SPEC.md`](docs/PLATFORM-SPEC.md) | Full product specification for the platform | Not started |
+| [`docs/PLATFORM-SPEC.md`](docs/PLATFORM-SPEC.md) | Full product specification for the platform | Phase 1 of 6 in progress |
+| [`docs/PHASE-1.md`](docs/PHASE-1.md) | Phase 1 report: sources, limitations, schema, env vars, tests, next steps | Reference |
 | [`docs/BRIEF.md`](docs/BRIEF.md) | Landing page creative brief, feeling curve and feel-check results | Reference |
 | [`docs/ASSETS.md`](docs/ASSETS.md) | Hero layer contract and how to swap the placeholder art for photography | Reference |
+
+## Run the platform app
+
+```bash
+docker compose up -d          # Postgres on port 5433
+cd apps/web
+cp .env.example .env
+npm install
+npm run db:migrate && npm run db:migrate:test
+npm run ingest:nfl            # real NFL data from nflverse, about 30 seconds
+npm run dev                   # http://localhost:3000
+```
+
+Details in [`apps/web/README.md`](apps/web/README.md).
 
 ## Run the landing page
 
