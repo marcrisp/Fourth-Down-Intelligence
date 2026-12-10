@@ -53,3 +53,11 @@ export function formatKickoffDate(d: Date | null): string {
   if (!d) return "Date TBD";
   return new Intl.DateTimeFormat("en-US", { timeZone: ET, weekday: "short", month: "short", day: "numeric" }).format(d) + ", time TBD";
 }
+
+/** Kickoff split for compact cards: "Sun, Dec 14" and "1:00 PM EST". */
+export function kickoffParts(d: Date | null, tbd = false): { day: string; time: string } {
+  if (!d) return { day: "Date TBD", time: "TBD" };
+  const day = new Intl.DateTimeFormat("en-US", { timeZone: ET, weekday: "short", month: "short", day: "numeric" }).format(d);
+  if (tbd) return { day, time: "Time TBD" };
+  return { day, time: new Intl.DateTimeFormat("en-US", { timeZone: ET, hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d) };
+}

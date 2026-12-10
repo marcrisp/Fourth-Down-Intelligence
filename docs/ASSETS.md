@@ -18,6 +18,34 @@ Atmosphere slots (CSS, in `css/site.css`): `.ch--locker::before`,
 `.ch--turf::before`, `.ch--booth .insight::before` can each take a
 `url()` photo (locker room, turf macro, broadcast booth).
 
+## App atmosphere slot (`--atmos`, web app)
+
+The web app (`apps/web`) draws its night-field ground on `body::before` in
+`apps/web/src/app/globals.css` ("atmosphere" block): a vertical gradient from
+`--fd-night` to a slightly lifted centre and back, plus faint yard lines and a
+static grain tile on `body::after`. The layer is fixed to the viewport, sits
+behind all content (`z-index: -1`) and takes no pointer events.
+
+`--atmos` is the slot for a photograph. It is set on `:root` in `globals.css` to
+`/photos/atmos-night-stadium.webp` (see "App photos" below). To change it:
+
+```css
+:root { --atmos: url("/atmos/night-field.avif"); }
+```
+
+| Slot | Now | Replace with | Rule |
+|---|---|---|---|
+| `--atmos` | `atmos-night-stadium.webp` | Wide night-field or empty-stadium plate, dark overall, no people, no logos, no readable text | Sized `cover`, centred, fixed to the viewport |
+
+- The photo goes underneath the gradient and yard lines, which act as a scrim
+  (88% `--fd-night` at the top and bottom edges). Panels and tables keep their
+  own solid or 92% backgrounds, so text never sits directly on the photo.
+- Keep the file small (AVIF or WebP, under about 150 KB). It loads on every page.
+- `prefers-contrast: more` replaces the whole layer with solid `--fd-night`, and
+  `forced-colors: active` hides it. The photo must not carry information.
+- The homepage hero (`.home-hero::before` and `::after`) adds light-tower glows
+  and perspective field lines on top. It is code-drawn and has no slot yet.
+
 ## Style preamble (paste verbatim at the top of every prompt)
 
 > Cinematic sports photography shot on 35mm anamorphic lenses at night. Stadium
@@ -36,3 +64,34 @@ node <scroll-craft skill>/scripts/kie.mjs still "<preamble>\n\nEmpty stadium at 
 Generate one plate, then extract the mid, field, subject and near planes as real
 alpha cutouts and check the edges against light and dark grounds. New art gets a new
 filename so phones don't keep the cached placeholder.
+
+## App photos (`apps/web/public/photos/`)
+
+Openly licensed photos from Wikimedia Commons, listed with their licences in
+`apps/web/src/lib/media.ts` and credited at `/credits` (CC BY requires attribution).
+Rules: no identifiable people, no team logos or readable signage in the visible crop.
+Each is resized and re-encoded with `cwebp -metadata none` (EXIF stripped).
+
+| File | Used for | Source | Licence |
+|---|---|---|---|
+| hero-night-game.webp | Homepage hero, NFL hub | A night game at Princeton Stadium, Kenneth C. Zirkel | CC BY 4.0 |
+| atmos-night-stadium.webp | `--atmos`, Schedule hub | Roosevelt Stadium night 2, JonRidinger | CC BY 3.0 |
+| goal-post-sunrise.webp | College hub | Goal post on Churchill High School's football field, Rick Obst | CC BY 4.0 |
+| fifty-yard-line.webp | Lead headline, Standings hub | Churchill High School football field on the 50 yard line, Rick Obst | CC BY 4.0 |
+| light-towers-sunset.webp | Rankings hub | Ratliff stadium, Zorin09 | CC BY 3.0 |
+| night-sideline.webp | Players hub | A night game at Duane Stadium at Merrimack College, Kenneth C. Zirkel | CC BY-SA 4.0 (modified copy shared alike) |
+
+To add one: pick a Commons file under CC0, public domain, CC BY or CC BY-SA, add it to
+`PHOTOS` in `media.ts` with author, licence and source, and keep it under about 150 KB.
+
+## Team marks (`apps/web/public/teams/`)
+
+Per-team NFL marks: `<abbr>-helmet.webp` (small, in schedule tables and the homepage banner) and
+`<abbr>-badge.webp` (large, on NFL headline stories). They are cut on a fixed grid from a fan-made,
+AI-generated logo pack the owner supplied (`Logo Pieces/NFL logo inspo.webp`, kept outside git).
+The pack reproduces the teams' own logos: the trademarks belong to the NFL and its clubs, the
+site is not affiliated with them, and the owner accepted that risk on 2026-12-09. This is an
+exception to the "no team logos" rule above, which still applies to photos.
+
+`apps/web/src/components/TeamMark.tsx` maps abbreviations to files; teams without a mark
+(college, future renames) fall back to the colour dot. To replace a mark, drop a same-named WebP in.

@@ -300,6 +300,14 @@ export async function getPlayer(id: number) {
   return { ...p, externalIds: ids, history, current: history[0] ?? null };
 }
 
+/** Imported player records per league, for the homepage Players hub. */
+export async function getPlayerCounts(): Promise<{ nfl: number; college: number }> {
+  await connection();
+  const rows = await db().execute<{ league: string; n: number }>(sql`SELECT league, count(*)::int AS n FROM players GROUP BY league`);
+  const by = new Map([...rows].map((r) => [r.league, r.n]));
+  return { nfl: by.get("NFL") ?? 0, college: by.get("NCAAF") ?? 0 };
+}
+
 export async function searchPlayers(q: string, limit = 40) {
   await connection();
   const term = q.trim();

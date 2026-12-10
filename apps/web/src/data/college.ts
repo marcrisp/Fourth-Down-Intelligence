@@ -81,27 +81,45 @@ export async function getLatestPolls(season: number): Promise<PollRelease[]> {
     SELECT DISTINCT ON (poll) poll, season_type, week, release_hash, captured_at FROM poll_snapshots
     WHERE league = ${LEAGUE} AND season = ${season}
     ORDER BY poll, (season_type = 'postseason') DESC, week DESC, captured_at DESC, id DESC`);
-  const out: PollRelease[] = [];
-  for (const h of heads) {
-    const rows = await db().execute<{ team_id: number; abbr: string; name: string; color_primary: string | null; rank: number | null; points: number | null; first_place_votes: number | null }>(sql`
-      SELECT p.team_id, t.abbr, t.name, t.color_primary, p.rank, p.points, p.first_place_votes
-      FROM poll_snapshots p JOIN teams t ON t.id = p.team_id
-      WHERE p.league = ${LEAGUE} AND p.season = ${season} AND p.poll = ${h.poll} AND p.season_type = ${h.season_type}
-        AND p.week = ${h.week} AND p.release_hash = ${h.release_hash}
-      ORDER BY p.rank NULLS LAST, p.points DESC NULLS LAST`);
-    out.push({
-      poll: h.poll, season, seasonType: h.season_type, week: h.week, capturedAt: new Date(h.captured_at),
-      entries: [...rows].map((r) => ({ teamId: r.team_id, teamAbbr: r.abbr, school: r.name, color: r.color_primary, rank: r.rank, points: r.points, firstPlaceVotes: r.first_place_votes })),
-    });
-  }
+  const out = await Promise.all([...heads].map((h) => pollRelease(season, h)));
   return out.sort((a, b) => POLL_ORDER.indexOf(a.poll) - POLL_ORDER.indexOf(b.poll));
+}
+
+/** The release of a poll before the given one (an earlier week, or the regular season before the postseason). Null for the season's first. */
+export async function getPreviousPoll(release: PollRelease): Promise<PollRelease | null> {
+  await connection();
+  const [h] = await db().execute<{ poll: string; season_type: string; week: number; release_hash: string; captured_at: string }>(sql`
+    SELECT poll, season_type, week, release_hash, captured_at FROM poll_snapshots
+    WHERE league = ${LEAGUE} AND season = ${release.season} AND poll = ${release.poll}
+      AND ((season_type = 'postseason') < ${release.seasonType === "postseason"}
+        OR ((season_type = 'postseason') = ${release.seasonType === "postseason"} AND week < ${release.week}))
+    ORDER BY (season_type = 'postseason') DESC, week DESC, captured_at DESC, id DESC
+    LIMIT 1`);
+  return h ? pollRelease(release.season, h) : null;
+}
+
+async function pollRelease(season: number, h: { poll: string; season_type: string; week: number; release_hash: string; captured_at: string }): Promise<PollRelease> {
+  const rows = await db().execute<{ team_id: number; abbr: string; name: string; color_primary: string | null; rank: number | null; points: number | null; first_place_votes: number | null }>(sql`
+    SELECT p.team_id, t.abbr, t.name, t.color_primary, p.rank, p.points, p.first_place_votes
+    FROM poll_snapshots p JOIN teams t ON t.id = p.team_id
+    WHERE p.league = ${LEAGUE} AND p.season = ${season} AND p.poll = ${h.poll} AND p.season_type = ${h.season_type}
+      AND p.week = ${h.week} AND p.release_hash = ${h.release_hash}
+    ORDER BY p.rank NULLS LAST, p.points DESC NULLS LAST`);
+  return {
+    poll: h.poll, season, seasonType: h.season_type, week: h.week, capturedAt: new Date(h.captured_at),
+    entries: [...rows].map((r) => ({ teamId: r.team_id, teamAbbr: r.abbr, school: r.name, color: r.color_primary, rank: r.rank, points: r.points, firstPlaceVotes: r.first_place_votes })),
+  };
 }
 
 /** Rank by team id from the latest AP poll (FCS Coaches Poll for FCS teams), for labelling games. */
 export async function getRankMap(season: number): Promise<Map<number, number>> {
-  const polls = await getLatestPolls(season);
+  return rankMapFrom(await getLatestPolls(season));
+}
+
+/** getRankMap over polls already loaded, so a page that also shows the polls queries them once. */
+export function rankMapFrom(polls: PollRelease[], names = ["AP Top 25", "FCS Coaches Poll"]): Map<number, number> {
   const map = new Map<number, number>();
-  for (const name of ["AP Top 25", "FCS Coaches Poll"]) {
+  for (const name of names) {
     const p = polls.find((x) => x.poll === name);
     for (const e of p?.entries ?? []) if (e.rank !== null && !map.has(e.teamId)) map.set(e.teamId, e.rank);
   }
