@@ -12,7 +12,7 @@
 
 :root {
   /* Night-game grounds. Hard cuts between chapters, one family. */
-  --fd-night:      #07090a;   /* hero, stadium sky                     */
+  --fd-night:      #111113;   /* Graphite: hero, stadium sky            */
   --fd-wire-room:  #0a0c0e;   /* the noise chapter, cooler             */
   --fd-locker:     #0e0c0a;   /* player chapter, warm dark             */
   --fd-turf:       #08100b;   /* fantasy chapter, turf in shadow       */
@@ -22,18 +22,21 @@
   --fd-chalk:      #eceee6;   /* light chapters: field chalk, paper     */
   --fd-chalk-2:    #e1e4da;
 
-  --fd-surface:    #12161a;
-  --fd-surface-2:  #181d21;
-  --fd-ink:        #eef0ea;   /* chalk white                           */
-  --fd-ink-soft:   #a3aca5;   /* tinted toward turf, never flat grey   */
-  --fd-ink-dim:    #7c867f;
+  --fd-surface:    #1a1a1d;
+  --fd-surface-2:  #222226;
+  --fd-ink:        #f4f4f5;   /* Off-white                             */
+  --fd-ink-soft:   #a1a1aa;   /* Neutral grey                          */
+  --fd-ink-dim:    #8e8e98;   /* 4.8:1+ on every panel stop            */
   --fd-ink-dark:   #121411;   /* ink on chalk                          */
   --fd-ink-dark-soft: #4a5048;
 
-  /* ONE accent hue: the broadcast first-down line. Two stops, keyed to ground. */
-  --fd-line:       #f2c230;   /* on dark grounds                       */
-  --fd-line-ink:   #121006;   /* text on the line colour               */
-  --fd-line-deep:  #7a5a00;   /* same hue, for chalk grounds (4.5:1+)  */
+  /* Neutral accent: chalk. Colour on the site comes from the teams (TeamName). */
+  --fd-line:       #e4e4e7;   /* on dark grounds                       */
+  --fd-line-ink:   #111113;   /* text on the line colour               */
+  --fd-line-deep:  #3f3f46;
+
+  /* Secondary: the broadcast first-down line. Markers only (dividers, labels, corner accents), never body text. */
+  --fd-first-down: #f2c230;   /* same hue, for chalk grounds (4.5:1+)  */
 
   /* Data states. Used only inside data, never as decoration. */
   --fd-up:   #8fd19e;

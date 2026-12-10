@@ -3,19 +3,26 @@
 
 :root {
   /* next/font supplies the actual families; the tokens name them. */
-  --fd-font-display: var(--font-archivo), "Helvetica Neue", Arial, system-ui, sans-serif;
+  /* One tracking for display text in any face; only the wordmark and mono labels differ, on purpose. */
+  --display-tracking: 0.02em;
+  --fd-font-display: var(--font-display-athletic), var(--font-archivo), "Helvetica Neue", Arial, system-ui, sans-serif;
   --fd-font-text: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
   --fd-font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --bg: var(--fd-night);
-  --panel: #0e1215;
-  --panel-2: #131a1e;
+  /* Panels are slightly translucent so they lift off the night-field ground; tables stay on the solid stop. */
+  --panel-solid: #18181b;
+  --panel: color-mix(in oklab, var(--panel-solid) 92%, transparent);
+  --panel-2: #222226;
   --line: color-mix(in oklab, var(--fd-ink) 10%, transparent);
   --line-strong: color-mix(in oklab, var(--fd-ink) 18%, transparent);
   --ink: var(--fd-ink);
   --soft: var(--fd-ink-soft);
   --dim: var(--fd-ink-dim);
   --accent: var(--fd-line);
+  --first-down: var(--fd-first-down);
+  /* App-wide photo under the night-field scrim (docs/ASSETS.md, credits at /credits). */
+  --atmos: url("/photos/atmos-night-stadium.webp");
   --gutter: clamp(1rem, 3vw, 2rem);
   --maxw: 80rem;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -34,7 +41,7 @@ a:hover { color: var(--accent); }
 ::selection { background: var(--accent); color: var(--fd-line-ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--fd-r); }
 table, .num { font-variant-numeric: tabular-nums; }
-h1, h2, h3 { font-family: var(--fd-font-display); font-variation-settings: "wdth" var(--fd-display-wdth); letter-spacing: -0.015em; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--fd-font-display); letter-spacing: var(--display-tracking); line-height: 1.1; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); font-weight: 650; }
 h2 { font-size: 1.15rem; font-weight: 650; }
 h3 { font-size: 1rem; font-weight: 600; }
@@ -49,25 +56,46 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 .dim { color: var(--dim); }
 .mono { font-family: var(--fd-font-mono); }
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--fd-r-lg); }
+.panel { position: relative; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--fd-r-lg); }
+/* Green corner accent: a first-down-line bracket on the top-left corner, drawn over the border. */
+.panel::before {
+  content: ""; position: absolute; z-index: 1; top: -1px; left: -1px; width: 1.1rem; height: 1.1rem; pointer-events: none;
+  border-top: 2px solid var(--first-down); border-left: 2px solid var(--first-down); border-top-left-radius: var(--fd-r-lg);
+}
 .panel > header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .panel > .body { padding: 1rem; }
 
 .grid-2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
 
-.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; background: var(--panel-solid); }
 .table th, .table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-.table th { font: 500 0.6875rem/1.2 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); background: var(--panel); position: sticky; top: 0; }
+.table th { font: 500 0.6875rem/1.2 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); background: var(--panel-solid); position: sticky; top: 0; }
 .table td.r, .table th.r { text-align: right; }
 .table tbody tr:hover { background: var(--panel-2); }
 .scroll-x { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* The solid table must not square off a panel's rounded corners. */
+.panel > .scroll-x:first-child { border-radius: calc(var(--fd-r-lg) - 1px) calc(var(--fd-r-lg) - 1px) 0 0; }
+.panel > .scroll-x:last-child { border-bottom-left-radius: calc(var(--fd-r-lg) - 1px); border-bottom-right-radius: calc(var(--fd-r-lg) - 1px); }
 
 .chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.45rem; border-radius: var(--fd-r); border: 1px solid var(--line-strong); font: 500 0.6875rem/1.4 var(--fd-font-mono); letter-spacing: 0.04em; color: var(--soft); white-space: nowrap; }
 .chip--warn { border-color: color-mix(in oklab, var(--fd-down) 60%, transparent); color: var(--fd-down); }
 .chip--ok { border-color: color-mix(in oklab, var(--fd-up) 55%, transparent); color: var(--fd-up); }
 .chip--accent { border-color: var(--accent); color: var(--accent); }
 
+/* A team named in a headline: TeamName sets the colour inline; --team-font picks the team's face. */
+.facts dd, .side__name, .strip__team, .strip__more, .headline__title, .hub__title, .hub__fact, .film__name { letter-spacing: var(--display-tracking); }
+.team-name--display { font-family: var(--team-font, var(--font-team)), var(--fd-font-display); letter-spacing: inherit; font-size: inherit; }
+.team-helmet { flex: none; width: 1.5rem; height: auto; }
+/* Official NFL logos (assets/logos/README.md). Never cropped; sized by the box. */
+.team-logo { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.team-logo--inline { display: inline-block; width: 1.1rem; height: 1.1rem; vertical-align: -0.2em; }
+.team-row { display: inline-flex; align-items: center; gap: 0.5rem; }
+.team-badge { display: block; width: 4.5rem; aspect-ratio: 16 / 10; }
+.team-badge img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: left center; filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.45)); }
+.team-head__id { display: flex; align-items: center; gap: 1rem; }
+.team-head__logo { width: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); height: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
+.side__logo { width: 3.5rem; height: 3.5rem; }
 .team-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--c, var(--soft)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); flex: none; }
 
 .btn { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border-radius: var(--fd-r); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 500 0.8125rem/1 var(--fd-font-text); text-decoration: none; cursor: pointer; }
@@ -84,13 +112,15 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 .site-header { border-bottom: 1px solid var(--line); background: color-mix(in oklab, var(--bg) 92%, black); }
 .site-header__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; font: 700 0.875rem/1 var(--fd-font-display); letter-spacing: 0.03em; text-transform: uppercase; }
-.brand svg { width: 1.5rem; height: 1.5rem; fill: var(--accent); }
+.brand svg { width: 2rem; height: 2rem; flex: none; }
 .brand__soft { font-weight: 400; color: var(--soft); }
 .search input { width: min(22rem, 46vw); min-height: 2.25rem; padding: 0 0.75rem; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--fd-r); color: var(--ink); font: inherit; }
 .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .nav ul { display: flex; gap: 0.25rem; margin: 0; padding: 0 0 0.5rem; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .nav a, .nav__off { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.65rem; border-radius: var(--fd-r); font-size: 0.8125rem; white-space: nowrap; text-decoration: none; }
 .nav a:hover { background: var(--panel-2); color: var(--ink); }
+.nav .icon { width: 1rem; height: 1rem; flex: none; opacity: 0.75; }
+.nav a:hover .icon { color: var(--accent); opacity: 1; }
 .nav__off { color: var(--dim); cursor: not-allowed; }
 .nav__phase { font: 500 0.5625rem/1 var(--fd-font-mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 0.15rem 0.3rem; border: 1px solid var(--line); border-radius: 3px; }
 .freshness { min-height: 2rem; border-bottom: 1px solid var(--line); font-size: 0.75rem; color: var(--soft); }
@@ -106,7 +136,7 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 /* ---- games ---- */
 .games td { vertical-align: middle; }
 .matchup { display: grid; gap: 0.2rem; min-width: 15rem; }
-.matchup__team { display: grid; grid-template-columns: 0.6rem 0.9rem minmax(6rem, 1fr) 3rem 2rem; align-items: center; gap: 0.4rem; }
+.matchup__team { display: grid; grid-template-columns: 1.5rem 0.9rem minmax(6rem, 1fr) 3rem 2rem; align-items: center; gap: 0.4rem; }
 .matchup__name { font-weight: 500; text-decoration: none; }
 .matchup__score { text-align: right; color: var(--soft); }
 .matchup__team.is-won .matchup__name, .matchup__team.is-won .matchup__score { color: var(--ink); font-weight: 650; }
@@ -127,7 +157,7 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 .team-head { display: grid; gap: 1rem; padding: 1.25rem; border-radius: var(--fd-r-lg); border: 1px solid var(--line); border-top: 4px solid var(--c, var(--accent)); background: var(--panel); }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.75rem 1.5rem; margin: 0; }
 .facts dt { font: 500 0.6875rem/1.2 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
-.facts dd { margin: 0.25rem 0 0; font: 600 1.05rem/1.2 var(--fd-font-display); font-variation-settings: "wdth" 90; font-variant-numeric: tabular-nums; }
+.facts dd { margin: 0.25rem 0 0; font: 600 1.05rem/1.2 var(--fd-font-display); font-variant-numeric: tabular-nums; }
 .form { display: flex; gap: 0.2rem; }
 .form span { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 3px; font: 600 0.75rem/1 var(--fd-font-mono); }
 .form__W { background: color-mix(in oklab, var(--fd-up) 25%, transparent); color: var(--fd-up); }
@@ -140,7 +170,7 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 .scoreboard__teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; }
 .scoreboard__at { font: 600 1rem/1 var(--fd-font-mono); color: var(--dim); }
 .side { display: grid; gap: 0.25rem; padding-left: 0.75rem; border-left: 4px solid var(--c, var(--line-strong)); }
-.side__name { font: 650 clamp(1.2rem, 1rem + 1vw, 1.6rem)/1.1 var(--fd-font-display); font-variation-settings: "wdth" 88; text-decoration: none; }
+.side__name { font: 650 clamp(1.2rem, 1rem + 1vw, 1.6rem)/1.1 var(--fd-font-display); text-decoration: none; }
 .side__score { font: 650 clamp(2rem, 1.5rem + 2vw, 3rem)/1 var(--fd-font-display); font-variation-settings: "wdth" 80; }
 .ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; margin: 0; }
 .ids dt { font-size: 0.75rem; color: var(--soft); }
@@ -160,3 +190,279 @@ details summary { cursor: pointer; color: var(--soft); }
 .value-kind--reported, .value-kind--published { border-style: solid; }
 .value-kind--model, .value-kind--projected { border-color: color-mix(in oklab, var(--accent) 60%, transparent); color: var(--accent); }
 .value-kind--illustrative { border-color: color-mix(in oklab, var(--fd-down) 60%, transparent); color: var(--fd-down); }
+
+/* ---- home ---- */
+/* One column of sections with the same rhythm between each; every section owns its inner layout. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.home { --home-gap: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem); display: grid; row-gap: var(--home-gap); padding-block: 1rem 3rem; }
+.home > * { min-width: 0; }
+.home-loading { min-height: 60vh; margin: 0; }
+.home-section { display: grid; row-gap: 0.9rem; scroll-margin-top: 1rem; }
+.home-section > header {
+  display: flex; align-items: baseline; gap: 0.5rem 1rem; flex-wrap: wrap; padding-bottom: 0.7rem;
+  /* Divider: a short first-down line leading a yard line with hash ticks. */
+  background:
+    linear-gradient(var(--first-down), var(--first-down)) left bottom / 2.5rem 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 1.5rem) left bottom / 100% 5px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 100% 1px no-repeat;
+}
+.home-section h2 { font-size: 1.25rem; }
+.home-down { display: inline-block; margin-right: 0.15rem; font: 600 0.75rem/1 var(--fd-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--first-down); vertical-align: 0.15em; }
+.home-section__link { display: inline-flex; align-items: center; min-height: 1.5rem; margin-left: auto; }
+/* 1st & 10 holds the games strip and, under it, the headlines. */
+.home-week__headlines { display: grid; row-gap: 0.85rem; margin-top: 0.9rem; }
+/* The headlines get their own header inside 1st & 10: display face, a size up, led by the first-down line. */
+.home-week__heading {
+  display: flex; align-items: center; gap: 0.7rem; margin: 0;
+  font: 700 clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem)/1.1 var(--fd-font-display); letter-spacing: var(--display-tracking); color: var(--ink);
+}
+.home-week__heading::before { content: ""; width: 0.35rem; align-self: stretch; border-radius: 2px; background: var(--first-down); }
+.home-note { margin: 0; font-size: 0.8125rem; }
+.hubs-loading { min-height: 18rem; }
+
+/* 1st & 10: scoreboard strip. Scrolls sideways inside itself, never the page. */
+.strip {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 13rem; gap: 0.6rem;
+  /* The inset keeps the focus ring inside the scroll box, which clips overflow. */
+  margin: 0 -4px; padding: 4px 4px 0.6rem; scroll-padding-inline: 4px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.strip--loading { min-height: 7.6rem; }
+.strip__item { scroll-snap-align: start; }
+.strip__card {
+  display: grid; gap: 0.5rem; height: 100%; padding: 0.6rem 0.75rem 0.7rem;
+  background: var(--panel-solid); border: 1px solid var(--line-strong); border-top: 2px solid var(--line-strong); border-radius: var(--fd-r-lg);
+  color: var(--ink); text-decoration: none;
+}
+.strip__card:hover, .strip__card:focus-visible { border-color: var(--accent); color: var(--ink); }
+.strip__meta { display: flex; justify-content: space-between; gap: 0.5rem; font: 500 0.625rem/1.2 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.strip__final { color: var(--ink); }
+.strip__teams { display: grid; gap: 0.25rem; }
+.strip__team { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0.4rem; font: 600 1rem/1.2 var(--fd-font-display); }
+.strip__card:has(.is-won) .strip__team:not(.is-won) { color: var(--soft); font-weight: 500; }
+.strip__team .team-helmet, .strip__team .team-logo { width: 1.375rem; height: 1.375rem; object-fit: contain; }
+.strip__rank { min-width: 1.1rem; font: 600 0.6875rem/1 var(--fd-font-mono); color: var(--accent); }
+.strip__team:not(:has(.strip__rank, .team-helmet, .team-logo)) .strip__name { grid-column: 1 / 3; }
+.strip__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.strip__score { font: 700 1.25rem/1 var(--fd-font-display); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.strip__time { font: 500 0.75rem/1 var(--fd-font-mono); color: var(--soft); }
+.strip__more { align-content: center; justify-items: start; border-style: dashed; font: 600 0.9375rem/1.3 var(--fd-font-display); color: var(--accent); }
+.strip__more:hover, .strip__more:focus-visible { color: var(--accent); }
+
+/* Hero: headline, real season and week, one main action (search), league switch. */
+.home-hero h1 { min-width: 0; overflow-wrap: anywhere; font-size: clamp(2rem, 1.4rem + 2.2vw, 3.1rem); }
+.home-hero__photo {
+  position: absolute; z-index: -2; inset: -1.5rem calc(-1 * var(--gutter)) 0; overflow: hidden; pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+.home-hero__photo img { object-fit: cover; object-position: center 8%; opacity: 0.7; }
+/* Scrim: dark under the headline on the left, the stadium lights show through on the right. */
+.home-hero__photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fd-night) 88%, transparent) 0%, color-mix(in oklab, var(--fd-night) 60%, transparent) 45%, color-mix(in oklab, var(--fd-night) 20%, transparent) 100%);
+}
+@media (max-width: 699.98px) { .home-hero__photo::after { background: color-mix(in oklab, var(--fd-night) 72%, transparent); } }
+.home-hero__title { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.home-hero__emblem { width: clamp(2.25rem, 1.75rem + 2vw, 3rem); height: auto; flex: none; }
+.home-hero__weeks { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; margin: 0.6rem 0 0; font: 500 0.75rem/1.4 var(--fd-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.home-hero__actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap; margin-top: 1.1rem; }
+.home-hero__search { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1 1 20rem; max-width: 34rem; min-width: 0; }
+.home-hero__search input { flex: 1 1 12rem; width: auto; min-width: 0; min-height: 2.75rem; }
+.btn--primary { min-height: 2.75rem; background: var(--accent); border-color: var(--accent); color: var(--fd-line-ink); font-weight: 600; }
+.btn--primary:hover { background: color-mix(in oklab, var(--accent) 85%, white); border-color: var(--accent); color: var(--fd-line-ink); }
+
+/* 2nd & 7: headlines. The lead card is wider and carries the board's diagonal corner stripes. */
+/* Card count (stories + the news card) is 1-5; spans are chosen per count so no grid cell is left empty. */
+/* Corner accent from the brand board: two diagonal first-down stripes. */
+.headlines { --corner: linear-gradient(135deg, var(--first-down) 0 0.3rem, transparent 0.3rem 0.65rem, var(--first-down) 0.65rem 0.8rem, transparent 0.8rem) top left / 2.75rem 2.75rem no-repeat;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) {
+  .headlines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .headlines:is([data-count="3"], [data-count="5"]) > .headline--lead, .headlines[data-count="1"] > .headline { grid-column: span 2; }
+}
+@media (min-width: 1100px) {
+  .headlines { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .headlines > .headline--lead { grid-column: auto; }
+  .headlines[data-count="1"] > .headline { grid-column: 1 / -1; }
+  .headlines[data-count="2"] > .headline, .headlines[data-count="3"] > .headline--lead { grid-column: span 2; }
+  .headlines[data-count="5"] > .headline--lead { grid-column: span 2; grid-row: span 2; }
+}
+.headline { min-width: 0; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--fd-r-lg); }
+.headline--lead {
+  background:
+    var(--corner),
+    var(--panel);
+}
+.headline__link { display: grid; align-content: start; gap: 0.45rem; height: 100%; padding: 1rem 1.15rem 1.1rem; color: var(--ink); text-decoration: none; border-radius: inherit; }
+a.headline__link:hover .headline__title { color: var(--accent); }
+.headline p { margin: 0; }
+.headline__title { font: 700 1.15rem/1.25 var(--fd-font-display); text-wrap: balance; }
+/* Team badge: the large mark on stories about one NFL team. */
+.headline__badge { width: 4.5rem; }
+.headline--lead .headline__badge { width: clamp(6rem, 4rem + 5vw, 8.5rem); }
+.headline--lead .headline__title { font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem); }
+/* Lead story: reads from the top, so it starts above the fold; a faint field glow fills the card below. */
+.headline--lead .headline__link { gap: 0.6rem; padding: 1.25rem 1.4rem 1.4rem; }
+@media (min-width: 1100px) {
+  .headlines[data-count="5"] > .headline--lead {
+    background:
+      var(--corner),
+      linear-gradient(to bottom, var(--panel-solid) 30%, color-mix(in oklab, var(--panel-solid) 35%, transparent)),
+      url("/photos/fifty-yard-line.webp") center 75% / cover no-repeat,
+      radial-gradient(70% 60% at 50% 110%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--fd-ink) 4%, transparent) 0 1px, transparent 1px 10%),
+      var(--panel);
+  }
+  .headlines[data-count="5"] > .headline--lead .headline__title { font-size: 2.25rem; }
+  .headlines[data-count="5"] > .headline--lead .headline__detail { font-size: 1rem; }
+}
+.headline__detail { font-size: 0.875rem; color: var(--soft); }
+.headline__lines { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.headline__lines .is-up span { color: var(--fd-up); }
+.headline__lines .is-down span { color: var(--fd-down); }
+.headline--soon { display: grid; align-content: start; gap: 0.45rem; padding: 1rem 1.15rem; background: transparent; border-style: dashed; }
+.headline--soon .label { display: flex; align-items: center; gap: 0.5rem; }
+
+/* 3rd & 3: hubs, the main way around the site. */
+.hubs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1100px) { .hubs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; } }
+.hub {
+  --pad-y: 1.1rem; --pad-x: 1.2rem;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.35rem 0.6rem; height: 100%; min-height: 8.5rem;
+  padding: var(--pad-y) var(--pad-x); overflow: hidden; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--fd-r-lg);
+  color: var(--ink); text-decoration: none;
+}
+.hub:hover, .hub:focus-visible { border-color: var(--accent); color: var(--ink); }
+.hub__photo { position: relative; grid-column: 1 / -1; height: 6rem; margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) 0.5rem; }
+.hub__photo img { object-fit: cover; opacity: 0.85; }
+.hub__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 35%, var(--panel-solid)); }
+.hub:hover .hub__photo img, .hub:focus-visible .hub__photo img { opacity: 1; }
+.hub .icon { width: 1.4rem; height: 1.4rem; color: var(--accent); }
+.hub__title { font: 700 1.25rem/1.1 var(--fd-font-display); overflow-wrap: anywhere; }
+.hub__fact { grid-column: 1 / -1; overflow-wrap: anywhere; margin-top: 0.35rem; font: 700 1.35rem/1.15 var(--fd-font-display); color: var(--accent); }
+.hub__blurb { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--soft); }
+@media (max-width: 699.98px) {
+  /* Phones: two compact tiles per row; the blurb repeats the title, so it goes. */
+  .hub { min-height: 0; --pad-y: 0.85rem; --pad-x: 0.9rem; }
+  .hub__photo { height: 4.25rem; }
+  .hub__title { font-size: 1.05rem; }
+  .hub__fact { font-size: 1.05rem; }
+  .hub__blurb { display: none; }
+}
+
+/* 3rd & 7: breakdown video previews (YouTube thumbnails, open on YouTube). */
+.videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.videos-loading { min-height: 15rem; }
+.video { display: grid; gap: 0.45rem; height: 100%; color: var(--ink); text-decoration: none; }
+.video__thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--fd-r-lg); background: var(--panel-solid); box-shadow: 0 0 0 1px var(--line-strong); }
+.video__thumb img { object-fit: cover; }
+.video__play { position: absolute; left: 50%; top: 50%; width: 2.75rem; height: 2.75rem; translate: -50% -50%; fill: color-mix(in oklab, var(--fd-night) 70%, transparent); }
+.video__play path { fill: var(--fd-ink); }
+.video__league { position: absolute; left: 0.5rem; top: 0.5rem; padding: 0.15rem 0.4rem; border-radius: var(--fd-r); background: color-mix(in oklab, var(--fd-night) 82%, transparent); font: 500 0.625rem/1.3 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fd-ink); }
+.video__title { font: 600 0.95rem/1.3 var(--fd-font-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.video__meta { font-size: 0.75rem; color: var(--soft); }
+.video:hover .video__thumb, .video:focus-visible .video__thumb { box-shadow: 0 0 0 2px var(--first-down); }
+.video:hover .video__title { color: var(--fd-ink); text-decoration: underline; text-decoration-color: var(--first-down); }
+@media (max-width: 699.98px) { .videos > li:nth-child(n + 5) { display: none; } }
+
+/* 4th & 2: film room, links out to YouTube breakdown channels. */
+.film { display: grid; gap: 1.25rem; }
+@media (min-width: 900px) { .film { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.film__group h3 { margin: 0 0 0.6rem; }
+.film__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.film__card {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.3rem 0.65rem; height: 100%;
+  padding: 0.85rem 1rem; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--fd-r-lg);
+  color: var(--ink); text-decoration: none;
+}
+.film__card:hover, .film__card:focus-visible { border-color: var(--accent); color: var(--ink); }
+.film__play { width: 1.6rem; height: 1.6rem; fill: var(--accent); }
+.film__play path { fill: var(--fd-line-ink); }
+.film__name { font: 700 1.05rem/1.2 var(--fd-font-display); overflow-wrap: anywhere; min-width: 0; }
+.film__about { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--soft); }
+.film__go { grid-column: 1 / -1; font: 500 0.6875rem/1.3 var(--fd-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+@media (max-width: 699.98px) {
+  /* Phones: two compact cards per row; the channel name and YouTube label are enough to choose. */
+  .film__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  .film__card { padding: 0.7rem 0.75rem; align-content: start; }
+  .film__name { font-size: 0.9375rem; }
+  .film__about { display: none; }
+}
+.credits { display: grid; gap: 0.6rem; margin: 0; padding-left: 2rem; }
+
+/* Coming soon: sections not built yet. */
+.coming { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.coming li { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; border: 1px dashed var(--line-strong); border-radius: var(--fd-r); font-size: 0.8125rem; color: var(--soft); }
+.coming .icon { width: 1rem; height: 1rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub__photo img { transition: opacity 160ms var(--ease); }
+  .strip__card, .hub, .headline__title, .film__card { transition: border-color 140ms var(--ease), color 140ms var(--ease); }
+}
+
+/* ---- atmosphere ---- */
+/* App-wide night-field ground: a fixed layer behind everything. Static by design (no animation).
+   --atmos takes a photo later (#159, docs/ASSETS.md "App atmosphere slot"); the gradient and yard
+   lines sit over it as a scrim, so text contrast does not depend on the photo. */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  --yard: 6rem;
+  background-color: var(--fd-night);
+  --hash: repeating-linear-gradient(180deg, color-mix(in oklab, var(--fd-ink) 3%, transparent) 0 1px, transparent 1px calc(var(--yard) / 5));
+  background-image:
+    var(--hash), var(--hash),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--yard) - 1px), color-mix(in oklab, var(--fd-ink) 2.5%, transparent) calc(var(--yard) - 1px) var(--yard)),
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--fd-night) 82%, transparent),
+      color-mix(in oklab, var(--fd-surface) 58%, transparent) 50%,
+      color-mix(in oklab, var(--fd-night) 90%, transparent)),
+    var(--atmos, none);
+  /* Hash marks: two columns of short ticks between the yard lines, as on a field. */
+  background-size: 0.9rem 100%, 0.9rem 100%, cover, cover, cover;
+  background-position: 36% 0, 64% 0, center, center, center;
+  background-repeat: no-repeat;
+}
+/* Film grain, as .sc-grain on the landing page: one static SVG tile, no script. */
+body::after {
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+
+/* Hero backdrop: two light towers, a centre haze and field lines in perspective, fading out to the ground. */
+.home-hero { border-bottom: 2px solid color-mix(in oklab, var(--first-down) 80%, transparent); position: relative; isolation: isolate; padding-block: clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.5rem); }
+.home-hero::before, .home-hero::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(-1 * var(--gutter)); right: calc(-1 * var(--gutter));
+}
+.home-hero::before {
+  top: -1.5rem; bottom: 0;
+  background:
+    radial-gradient(26% 85% at 14% 0%, color-mix(in oklab, var(--fd-ink) 12%, transparent), transparent 70%),
+    radial-gradient(26% 85% at 86% 0%, color-mix(in oklab, var(--fd-ink) 10%, transparent), transparent 70%),
+    radial-gradient(60% 45% at 50% 100%, color-mix(in oklab, var(--fd-line) 9%, transparent), transparent 70%);
+  /* Fade out at the bottom and both sides so the glow never shows the box it is drawn in. */
+  mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.home-hero::after {
+  top: 30%; bottom: 0;
+  background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--fd-ink) 6%, transparent) 0 1px, transparent 1px 7%);
+  transform: perspective(18rem) rotateX(58deg); transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, transparent, #000 45%, transparent), linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves; this guards against a later animation being added without a fallback. */
+  body::before, body::after, .home-hero::before, .home-hero::after { animation: none; transition: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --panel: var(--panel-solid); }
+  body::before { background: var(--fd-night); }
+  body::after, .home-hero::before, .home-hero::after, .home-hero__photo { display: none; }
+}
+@media (forced-colors: active) {
+  body::before, body::after, .home-hero::before, .home-hero::after, .panel::before, .home-hero__photo, .hub__photo { display: none; }
+}

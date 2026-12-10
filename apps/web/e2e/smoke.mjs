@@ -17,8 +17,9 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 // [path, h1 pattern, body pattern, expected status]
 const ROUTES = [
-  ["/", /Football dashboard/, /Week \d+|Postseason/, 200],
-  ["/?league=college", /Football dashboard/, /College · \d{4}/, 200],
+  ["/", /This week in football/, /Week \d+|Postseason/, 200],
+  ["/?league=college", /This week in football/, /College \d{4}|No games imported/, 200],
+  ["/?league=nfl", /This week in football/, /NFL \d{4}|No games imported/, 200],
   ["/nfl", /^NFL$/, /AFC|NFC/, 200],
   ["/nfl/schedule", /NFL schedule/, /Kickoff|Final/, 200],
   ["/college", /College football/, /Rankings/, 200],
@@ -26,6 +27,7 @@ const ROUTES = [
   ["/college/standings", /FBS standings/, /Conf/, 200],
   ["/college/schedule", /FBS schedule/, /Kickoff|Final|No games/, 200],
   ["/status", /Data sources and status/, /games/, 200],
+  ["/credits", /Photo, font and video credits/, /CC BY/, 200],
   ["/search?q=zz", /Players matching/, /No NFL or college players found|Latest team/, 200],
   ["/nfl/teams/XXX", /Not found/, /imported data/, 404],
   ["/nfl/players/999999", /Not found/, /imported data/, 404],
@@ -58,6 +60,7 @@ for (const vp of [{ width: 1440, height: 900, tag: "desktop" }, { width: 390, he
     out.push(`PASS ${vp.tag} ${label}`);
     return text;
   };
+  let p;
   const follow = async (selector, urlPattern, waitText) => {
     await main().locator(selector).first().click();
     await page.waitForURL(urlPattern);
@@ -71,9 +74,26 @@ for (const vp of [{ width: 1440, height: 900, tag: "desktop" }, { width: 390, he
     await check(path, h1, body);
   }
 
+  // Homepage: down-and-distance sections in order, six hubs, no full tables, banner card -> game page
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const sections = await main().locator("section.home-section").evaluateAll((els) => els.map((e) => e.id));
+  assert.deepEqual(sections, ["this-week", "watch", "hubs", "film-room", "coming-next"], `${vp.tag} home sections: ${sections}`);
+  assert.equal(await main().locator("#this-week #headlines").count(), 1, `${vp.tag} home: headlines under the games strip`);
+  assert.equal(await main().locator(".hub").count(), 6, `${vp.tag} home: expected 6 hub tiles`);
+  assert.equal(await main().locator("table").count(), 0, `${vp.tag} home: no full tables`);
+  assert.match(await main().locator("#headlines").innerText(), /News coming soon/, `${vp.tag} home: news placeholder`);
+  assert.ok(await main().locator('#film-room a[href^="https://www.youtube.com/@"]').count() >= 4, `${vp.tag} home: film room links`);
+  // Breakdown videos come from live YouTube feeds: either real video links or an honest unavailable note.
+  const watch = main().locator("#watch");
+  assert.ok((await watch.locator('a[href^="https://www.youtube.com/watch?v="]').count()) > 0 || /could not be loaded|No new breakdown videos/.test(await watch.innerText()), `${vp.tag} home: watch section`);
+  if (await main().locator("a.strip__card:not(.strip__more)").count()) {
+    p = await follow("a.strip__card:not(.strip__more)", /\/(nfl|college)\/games\//, /Published lines|Head to head/i);
+    out.push(`PASS ${vp.tag} home banner card -> ${p}`);
+  }
+
   // NFL: schedule -> game -> team -> player
   await page.goto(BASE + "/nfl/schedule", { waitUntil: "networkidle" });
-  let p = await follow('a[href^="/nfl/games/"]', /\/nfl\/games\//, /Published lines/i);
+  p = await follow('a[href^="/nfl/games/"]', /\/nfl\/games\//, /Published lines/i);
   await check(`NFL game ${p}`, /./, /Published lines/);
   p = await follow('a.side__name[href^="/nfl/teams/"]', /\/nfl\/teams\//, /schedule and results/i);
   await check(`NFL team ${p}`, /./, /schedule and results/);

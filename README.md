@@ -8,6 +8,24 @@ can explain why it moved.
 Phase 1 (foundation) imports real NFL data from nflverse and college football
 data from CollegeFootballData. Neither is a live feed yet.
 
+## The platform app
+
+The homepage: this week's games, real headlines from results and polls, this week's
+breakdown videos, section hubs and the film room. Team names in team colours, official
+team logos, and the yellow first-down line as the secondary colour.
+
+![Homepage, desktop](docs/screenshots/app-home-fold.jpg)
+
+| Full homepage | Phone |
+|---|---|
+| <img src="docs/screenshots/app-home-desktop.jpg" alt="Full homepage on desktop" width="480"> | <img src="docs/screenshots/app-home-mobile.jpg" alt="Homepage on a phone" width="240"> |
+
+| NFL standings | Team page | Game page |
+|---|---|---|
+| ![NFL standings with team logos](docs/screenshots/app-nfl-standings.jpg) | ![Kansas City Chiefs team page](docs/screenshots/app-nfl-team.jpg) | ![Vikings at Patriots game page](docs/screenshots/app-nfl-game.jpg) |
+
+## The landing page
+
 ![Desktop hero](docs/screenshots/desktop-hero.jpg)
 
 ## What's here

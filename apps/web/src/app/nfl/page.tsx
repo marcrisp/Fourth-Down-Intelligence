@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeamLogo } from "@/components/TeamMark";
 import { Suspense } from "react";
 import { getCurrentWeek, getRecords, getTeamsWithDivisions } from "@/data/nfl";
 import { formatRecord, formatSplit, winPct } from "@/lib/records";
@@ -65,8 +66,8 @@ async function Standings() {
                     {rows.map(({ t, r }) => (
                       <tr key={t.id}>
                         <th scope="row" style={{ fontWeight: 500 }}>
-                          <span className="team-dot" style={{ ["--c" as string]: t.color ?? undefined, marginRight: "0.5rem" }} aria-hidden="true" />
-                          <Link href={`/nfl/teams/${t.abbr}`}>{t.name}</Link>
+                          <span className="team-row"><TeamLogo abbr={t.abbr} color={t.color} size={22} />
+                          <Link href={`/nfl/teams/${t.abbr}`}>{t.name}</Link></span>
                         </th>
                         <td className="r">{formatRecord(r)}</td>
                         <td className="r">{r ? winPct(r).toFixed(3).replace(/^0/, "") : ".000"}</td>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeamHelmet } from "@/components/TeamMark";
 import type { GameListItem } from "@/data/nfl";
 import type { OddsRow } from "@/data/nfl";
 import { formatSpread, formatTotal } from "@/lib/lines";
@@ -44,8 +45,8 @@ export function GameTable({ games, records, caption, showLines = true, league = 
               <tr key={g.id}>
                 <td>
                   <div className="matchup">
-                    <TeamCell href={teamHref(g.awayAbbr)} rank={ranks?.get(g.awayId)} name={g.awayNick ?? g.awayName} color={g.awayColor} rec={records.get(g.awayId)} won={awayWon} score={g.awayScore} />
-                    <TeamCell href={teamHref(g.homeAbbr)} rank={ranks?.get(g.homeId)} name={g.homeNick ?? g.homeName} color={g.homeColor} rec={records.get(g.homeId)} won={homeWon} score={g.homeScore} at={!g.neutralSite} />
+                    <TeamCell abbr={league === "nfl" ? g.awayAbbr : null} href={teamHref(g.awayAbbr)} rank={ranks?.get(g.awayId)} name={g.awayNick ?? g.awayName} color={g.awayColor} rec={records.get(g.awayId)} won={awayWon} score={g.awayScore} />
+                    <TeamCell abbr={league === "nfl" ? g.homeAbbr : null} href={teamHref(g.homeAbbr)} rank={ranks?.get(g.homeId)} name={g.homeNick ?? g.homeName} color={g.homeColor} rec={records.get(g.homeId)} won={homeWon} score={g.homeScore} at={!g.neutralSite} />
                   </div>
                 </td>
                 <td>
@@ -77,12 +78,12 @@ export function GameTable({ games, records, caption, showLines = true, league = 
   );
 }
 
-function TeamCell({ href, name, color, rec, won, score, at, rank }: {
-  href: string; name: string; color: string | null; rec?: TeamRecord; won: boolean; score: number | null; at?: boolean; rank?: number;
+function TeamCell({ abbr, href, name, color, rec, won, score, at, rank }: {
+  abbr: string | null; href: string; name: string; color: string | null; rec?: TeamRecord; won: boolean; score: number | null; at?: boolean; rank?: number;
 }) {
   return (
     <div className={`matchup__team${won ? " is-won" : ""}`}>
-      <span className="team-dot" style={{ ["--c" as string]: color ?? undefined }} aria-hidden="true" />
+      <TeamHelmet abbr={abbr} color={color} />
       <span className="matchup__at dim" aria-hidden="true">{at ? "@" : ""}</span>
       <Link href={href} className="matchup__name">{rank ? <span className="rank">{rank}</span> : null}{name}</Link>
       <span className="dim mono">{formatRecord(rec)}</span>

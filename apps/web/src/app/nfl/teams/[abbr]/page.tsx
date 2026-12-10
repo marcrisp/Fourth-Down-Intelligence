@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeamLogo } from "@/components/TeamMark";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GameTable } from "@/components/GameTable";
@@ -36,9 +37,12 @@ async function Team({ params }: { params: PageProps<"/nfl/teams/[abbr]">["params
   return (
     <>
       <div className="team-head" style={{ ["--c" as string]: team.color ?? undefined }}>
-        <div>
-          <p className="label">{team.division} · {team.conference}</p>
-          <h1>{team.name}</h1>
+        <div className="team-head__id">
+          <TeamLogo abbr={team.abbr} color={team.color} size={88} className="team-head__logo" />
+          <div>
+            <p className="label">{team.division} · {team.conference}</p>
+            <h1>{team.name}</h1>
+          </div>
         </div>
         <StatGrid>
           <Stat label={<>{season} record</>}>{formatRecord(rec)}</Stat>
