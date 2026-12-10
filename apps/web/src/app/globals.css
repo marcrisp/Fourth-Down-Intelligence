@@ -210,8 +210,13 @@ details summary { cursor: pointer; color: var(--soft); }
 .home-down { display: inline-block; margin-right: 0.15rem; font: 600 0.75rem/1 var(--fd-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--first-down); vertical-align: 0.15em; }
 .home-section__link { display: inline-flex; align-items: center; min-height: 1.5rem; margin-left: auto; }
 /* 1st & 10 holds the games strip and, under it, the headlines. */
-.home-week__headlines { display: grid; row-gap: 0.6rem; margin-top: 0.4rem; }
-.home-week__headlines > h3 { margin: 0; }
+.home-week__headlines { display: grid; row-gap: 0.85rem; margin-top: 0.9rem; }
+/* The headlines get their own header inside 1st & 10: display face, a size up, led by the first-down line. */
+.home-week__heading {
+  display: flex; align-items: center; gap: 0.7rem; margin: 0;
+  font: 700 clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem)/1.1 var(--fd-font-display); letter-spacing: var(--display-tracking); color: var(--ink);
+}
+.home-week__heading::before { content: ""; width: 0.35rem; align-self: stretch; border-radius: 2px; background: var(--first-down); }
 .home-note { margin: 0; font-size: 0.8125rem; }
 .hubs-loading { min-height: 18rem; }
 
@@ -387,7 +392,7 @@ a.headline__link:hover .headline__title { color: var(--accent); }
 }
 .credits { display: grid; gap: 0.6rem; margin: 0; padding-left: 2rem; }
 
-/* 4th & 1: coming next. */
+/* Coming soon: sections not built yet. */
 .coming { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .coming li { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; border: 1px dashed var(--line-strong); border-radius: var(--fd-r); font-size: 0.8125rem; color: var(--soft); }
 .coming .icon { width: 1rem; height: 1rem; }

@@ -71,7 +71,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </Suspense>
         </SectionError>
         <div id="headlines" className="home-week__headlines">
-          <h3 className="label">Headlines</h3>
+          <h3 className="home-week__heading">Headlines</h3>
           <SectionError what="Headlines">
             <Suspense fallback={<div className="home-loading" aria-hidden="true" />}>
               <HeadlinesData searchParams={searchParams} />
@@ -102,7 +102,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </Suspense>
       </HomeSection>
 
-      <HomeSection id="coming-next" down="4th & 1" title="Coming next" href="/status" linkText="Data status">
+      <HomeSection id="coming-next" title="Coming soon" href="/status" linkText="Data status">
         <ul className="coming">
           {NAV.filter((n) => n.phase).map((n) => (
             <li key={n.label}><Icon name={n.icon} />{n.label} <span className="nav__phase">{n.phase}</span></li>
