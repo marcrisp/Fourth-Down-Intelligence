@@ -1,6 +1,6 @@
 # ADR 0008: Hosting, deployment target and managed Postgres
 
-- **Status:** Proposed (needs the owner's decision)
+- **Status:** Accepted (owner decision, 2026-12-09): Vercel Pro + Neon Launch
 - **Date:** 2026-12-09
 - **Issue / PR:** #4
 - **Cost impact:** recurring (see the cost table; add the chosen rows to DATA-SOURCES.md)
