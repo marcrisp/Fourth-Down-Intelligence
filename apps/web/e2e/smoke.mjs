@@ -77,8 +77,8 @@ for (const vp of [{ width: 1440, height: 900, tag: "desktop" }, { width: 390, he
   // Homepage: down-and-distance sections in order, six hubs, no full tables, banner card -> game page
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   const sections = await main().locator("section.home-section").evaluateAll((els) => els.map((e) => e.id));
-  assert.deepEqual(sections, ["headlines", "watch", "hubs", "film-room", "coming-next"], `${vp.tag} home sections: ${sections}`);
-  assert.equal(await main().locator("#this-week").count(), 1, `${vp.tag} home: this-week banner`);
+  assert.deepEqual(sections, ["this-week", "watch", "hubs", "film-room", "coming-next"], `${vp.tag} home sections: ${sections}`);
+  assert.equal(await main().locator("#this-week #headlines").count(), 1, `${vp.tag} home: headlines under the games strip`);
   assert.equal(await main().locator(".hub").count(), 6, `${vp.tag} home: expected 6 hub tiles`);
   assert.equal(await main().locator("table").count(), 0, `${vp.tag} home: no full tables`);
   assert.match(await main().locator("#headlines").innerText(), /News coming soon/, `${vp.tag} home: news placeholder`);

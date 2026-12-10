@@ -38,16 +38,6 @@ const FILTERS: { id: League; label: string }[] = [
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="wrap home">
-      {/* A ticker, not a titled section: the page's first heading is the hero h1. */}
-      <section id="this-week" className="home-week" aria-label="This week's games">
-        <p className="home-week__label" aria-hidden="true"><span className="home-down">1st & 10</span> · This week</p>
-        <SectionError what="This week's games">
-          <Suspense fallback={<div className="strip strip--loading" aria-hidden="true" />}>
-            <ThisWeek searchParams={searchParams} />
-          </Suspense>
-        </SectionError>
-      </section>
-
       <div className="home-hero">
         <div className="home-hero__photo" aria-hidden="true">
           <Image src={PHOTOS.heroNightGame.src} alt="" fill preload sizes="100vw" />
@@ -73,15 +63,24 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </div>
       </div>
 
-      <HomeSection id="headlines" down="2nd & 7" title="Headlines">
-        <SectionError what="Headlines">
-          <Suspense fallback={<div className="home-loading" aria-hidden="true" />}>
-            <HeadlinesData searchParams={searchParams} />
+      {/* 1st & 10: this week's games strip, then the headlines they produced. */}
+      <HomeSection id="this-week" down="1st & 10" title="This week">
+        <SectionError what="This week's games">
+          <Suspense fallback={<div className="strip strip--loading" aria-hidden="true" />}>
+            <ThisWeek searchParams={searchParams} />
           </Suspense>
         </SectionError>
+        <div id="headlines" className="home-week__headlines">
+          <h3 className="label">Headlines</h3>
+          <SectionError what="Headlines">
+            <Suspense fallback={<div className="home-loading" aria-hidden="true" />}>
+              <HeadlinesData searchParams={searchParams} />
+            </Suspense>
+          </SectionError>
+        </div>
       </HomeSection>
 
-      <HomeSection id="watch" down="3rd & 7" title="Watch: this week's breakdowns" href="#film-room" linkText="All channels">
+      <HomeSection id="watch" down="2nd & 7" title="Watch: this week's breakdowns" href="#film-room" linkText="All channels">
         <SectionError what="Breakdown videos">
           <Suspense fallback={<div className="videos-loading" aria-hidden="true" />}>
             <WatchData searchParams={searchParams} />
@@ -190,7 +189,7 @@ async function loadFor(searchParams: Params) {
   return { league, nfl, college };
 }
 
-/* ---- 1st & 10: this week's games ---- */
+/* ---- 1st & 10: this week's games (strip) ---- */
 
 async function ThisWeek({ searchParams }: { searchParams: Params }) {
   const { league, nfl, college } = await loadFor(searchParams);
@@ -232,7 +231,7 @@ async function HeroWeeks({ searchParams }: { searchParams: Params }) {
   return <p className="home-hero__weeks">{parts.map((p) => <span key={p}>{p}</span>)}</p>;
 }
 
-/* ---- 2nd & 7: headlines ---- */
+/* ---- 1st & 10: headlines, under the strip ---- */
 
 async function HeadlinesData({ searchParams }: { searchParams: Params }) {
   const { nfl, college } = await loadFor(searchParams);
@@ -329,7 +328,7 @@ function headlines(nfl: Nfl, college: College): Headline[] {
   return out.slice(0, 4);
 }
 
-/* ---- 3rd & 7: this week's most-watched breakdowns from the film-room channels ---- */
+/* ---- 2nd & 7: this week's most-watched breakdowns from the film-room channels ---- */
 
 async function WatchData({ searchParams }: { searchParams: Params }) {
   const league = await leagueOf(searchParams);
