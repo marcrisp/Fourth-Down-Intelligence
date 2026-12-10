@@ -58,18 +58,20 @@ export interface FilmChannel {
   name: string;
   league: "nfl" | "college";
   url: string;
+  /** YouTube channel id, for the public uploads feed. */
+  channelId: string;
   /** What the channel covers, from its own channel description. */
   about: string;
 }
 
-/** YouTube channels for film breakdowns. Handles checked against youtube.com on 2026-12-09. */
+/** YouTube channels for film breakdowns. Handles and channel ids checked against youtube.com on 2026-12-09/10. */
 export const FILM_CHANNELS: FilmChannel[] = [
-  { name: "Brett Kollmann", league: "nfl", url: "https://www.youtube.com/@BrettKollmann", about: "Scheme and player film breakdowns for all 32 teams." },
-  { name: "The QB School", league: "nfl", url: "https://www.youtube.com/@TheQBSchool", about: "Quarterback play broken down snap by snap, for fans, players and coaches." },
-  { name: "Cover 1", league: "nfl", url: "https://www.youtube.com/@Cover1", about: "The complexities of football made accessible: X's and O's film rooms." },
-  { name: "NFL Films", league: "nfl", url: "https://www.youtube.com/@NFLFilms", about: "The league's own film studio: mic'd-up and game film features." },
-  { name: "The Joel Klatt Show", league: "college", url: "https://www.youtube.com/@JoelKlattShow", about: "FOX Sports analyst Joel Klatt breaks down college football's biggest games." },
-  { name: "Josh Pate's College Football Show", league: "college", url: "https://www.youtube.com/@JoshPateCFB", about: "College football news, reactions, predictions and rankings." },
-  { name: "College Football Nerds", league: "college", url: "https://www.youtube.com/@CollegeFootballNerds", about: "Analytics-driven previews of big games and weekly Saturday recaps." },
-  { name: "King Cold Sports", league: "college", url: "https://www.youtube.com/@KingColdSports", about: "College football, recruiting and NFL Draft film breakdowns." },
+  { name: "Brett Kollmann", league: "nfl", url: "https://www.youtube.com/@BrettKollmann", channelId: "UCYzfVBuCfGz-oF3aOCGgO5g", about: "Scheme and player film breakdowns for all 32 teams." },
+  { name: "The QB School", league: "nfl", url: "https://www.youtube.com/@TheQBSchool", channelId: "UCGfxHp2yuimtLsFaq1r7aIQ", about: "Quarterback play broken down snap by snap, for fans, players and coaches." },
+  { name: "Cover 1", league: "nfl", url: "https://www.youtube.com/@Cover1", channelId: "UClL6eJS1s8xmRoYRQbYgxQQ", about: "The complexities of football made accessible: X's and O's film rooms." },
+  { name: "NFL Films", league: "nfl", url: "https://www.youtube.com/@NFLFilms", channelId: "UCY3NEq2LYrmdoGkevo9BH5A", about: "The league's own film studio: mic'd-up and game film features." },
+  { name: "The Joel Klatt Show", league: "college", url: "https://www.youtube.com/@JoelKlattShow", channelId: "UCJn33SOv86632dLg_qVVlcg", about: "FOX Sports analyst Joel Klatt breaks down college football's biggest games." },
+  { name: "Josh Pate's College Football Show", league: "college", url: "https://www.youtube.com/@JoshPateCFB", channelId: "UCg-q_MDeWQrjizr1VPLEpYg", about: "College football news, reactions, predictions and rankings." },
+  { name: "College Football Nerds", league: "college", url: "https://www.youtube.com/@CollegeFootballNerds", channelId: "UCyuSWrvwBP2j2Wowuoio0vw", about: "Analytics-driven previews of big games and weekly Saturday recaps." },
+  { name: "King Cold Sports", league: "college", url: "https://www.youtube.com/@KingColdSports", channelId: "UCyELf6Y5iYSJpyf8ShW6WDg", about: "College football, recruiting and NFL Draft film breakdowns." },
 ];

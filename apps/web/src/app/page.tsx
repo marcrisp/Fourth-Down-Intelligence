@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { BrandShield, Icon } from "@/components/brand";
 import { Headlines, type Headline } from "@/components/home/Headlines";
@@ -8,6 +9,9 @@ import { Hubs, type Hub } from "@/components/home/Hubs";
 import { ScoreStrip, type StripLeague } from "@/components/home/ScoreStrip";
 import { SectionError } from "@/components/home/SectionError";
 import { FilmRoom } from "@/components/home/FilmRoom";
+import { Videos } from "@/components/home/Videos";
+import { getChannelVideos } from "@/data/videos";
+import { pickHot } from "@/lib/videos";
 import { NAV } from "@/components/SiteHeader";
 import { TeamName } from "@/components/TeamName";
 import { Unavailable } from "@/components/Unavailable";
@@ -73,6 +77,14 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <SectionError what="Headlines">
           <Suspense fallback={<div className="home-loading" aria-hidden="true" />}>
             <HeadlinesData searchParams={searchParams} />
+          </Suspense>
+        </SectionError>
+      </HomeSection>
+
+      <HomeSection id="watch" down="3rd & 7" title="Watch: this week's breakdowns" href="#film-room" linkText="All channels">
+        <SectionError what="Breakdown videos">
+          <Suspense fallback={<div className="videos-loading" aria-hidden="true" />}>
+            <WatchData searchParams={searchParams} />
           </Suspense>
         </SectionError>
       </HomeSection>
@@ -315,6 +327,25 @@ function headlines(nfl: Nfl, college: College): Headline[] {
   }
   // Four cards at most, so the grid always closes (see .headlines in globals.css).
   return out.slice(0, 4);
+}
+
+/* ---- 3rd & 7: this week's most-watched breakdowns from the film-room channels ---- */
+
+async function WatchData({ searchParams }: { searchParams: Params }) {
+  const league = await leagueOf(searchParams);
+  await connection();
+  const now = new Date();
+  const all = (await getChannelVideos()).filter((v) => league === "all" || v.league === league);
+  const { videos, thisWeek } = pickHot(all, now);
+  if (!videos.length) {
+    return <Unavailable title="No new breakdown videos in the last three weeks.">The channels in the film room below are still worth a look.</Unavailable>;
+  }
+  return (
+    <>
+      {thisWeek ? null : <p className="muted home-note">Few new videos this week, so these are the most watched from the last three weeks.</p>}
+      <Videos videos={videos} now={now} />
+    </>
+  );
 }
 
 /* ---- 4th & 2: film room (follows the league switch) ---- */
