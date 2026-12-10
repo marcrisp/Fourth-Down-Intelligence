@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { TeamBadge } from "@/components/TeamMark";
 import { Chip } from "@/components/ui";
 
@@ -6,10 +7,10 @@ export interface Headline {
   key: string;
   /** Kind of story, shown as the card's eyebrow: "Upset · Week 14". */
   kind: string;
-  title: string;
+  title: ReactNode;
   detail: string;
   /** Short lines under the title, e.g. poll moves. */
-  lines?: { text: string; tone?: "up" | "down" }[];
+  lines?: { key: string; text: ReactNode; tone?: "up" | "down" }[];
   href?: string;
   /** NFL team the story is about: shows its large badge. */
   team?: string;
@@ -48,7 +49,7 @@ function HeadlineBody({ h }: { h: Headline }) {
       {h.lines?.length ? (
         <ul className="headline__lines">
           {h.lines.map((l) => (
-            <li key={l.text} className={l.tone ? `is-${l.tone}` : undefined}>
+            <li key={l.key} className={l.tone ? `is-${l.tone}` : undefined}>
               {l.tone ? <span aria-hidden="true">{l.tone === "up" ? "▲ " : "▼ "}</span> : null}{l.text}
             </li>
           ))}

@@ -27,7 +27,7 @@ const ROUTES = [
   ["/college/standings", /FBS standings/, /Conf/, 200],
   ["/college/schedule", /FBS schedule/, /Kickoff|Final|No games/, 200],
   ["/status", /Data sources and status/, /games/, 200],
-  ["/credits", /Photo and video credits/, /CC BY/, 200],
+  ["/credits", /Photo, font and video credits/, /CC BY/, 200],
   ["/search?q=zz", /Players matching/, /No NFL or college players found|Latest team/, 200],
   ["/nfl/teams/XXX", /Not found/, /imported data/, 404],
   ["/nfl/players/999999", /Not found/, /imported data/, 404],

@@ -1,6 +1,6 @@
-import { FILM_CHANNELS, PHOTOS } from "@/lib/media";
+import { FILM_CHANNELS, FONTS, PHOTOS } from "@/lib/media";
 
-export const metadata = { title: "Photo and video credits" };
+export const metadata = { title: "Photo, font and video credits" };
 
 /** Attribution for every outside photo (CC BY licences require it) and the film channels linked from the homepage. */
 export default function CreditsPage() {
@@ -8,7 +8,7 @@ export default function CreditsPage() {
     <main className="wrap">
       <div className="page-head">
         <div>
-          <h1>Photo and video credits</h1>
+          <h1>Photo, font and video credits</h1>
           <p>Photos are openly licensed from Wikimedia Commons, resized and re-encoded for the web. Video links go to the creators&apos; own YouTube channels.</p>
         </div>
       </div>
@@ -19,6 +19,14 @@ export default function CreditsPage() {
             <li key={p.src}>
               <a href={p.source}>{p.title}</a> by {p.author}, <a href={p.licenseUrl}>{p.license}</a>. Modified: resized and re-encoded as WebP{p.license.includes("SA") ? "; the modified copy is shared under the same licence" : ""}.
             </li>
+          ))}
+        </ul>
+      </section>
+      <section className="panel" aria-labelledby="fonts-h">
+        <header><h2 id="fonts-h">Fonts</h2></header>
+        <ul className="body credits">
+          {FONTS.map((f) => (
+            <li key={f.name}><a href={f.source}>{f.name}</a>: {f.use}. {f.license}.</li>
           ))}
         </ul>
       </section>

@@ -3,15 +3,15 @@
 
 :root {
   /* next/font supplies the actual families; the tokens name them. */
-  --fd-font-display: var(--font-archivo), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --fd-font-display: var(--font-display-athletic), var(--font-archivo), "Helvetica Neue", Arial, system-ui, sans-serif;
   --fd-font-text: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
   --fd-font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --bg: var(--fd-night);
   /* Panels are slightly translucent so they lift off the night-field ground; tables stay on the solid stop. */
-  --panel-solid: #0f1829;
+  --panel-solid: #18181b;
   --panel: color-mix(in oklab, var(--panel-solid) 92%, transparent);
-  --panel-2: #16213a;
+  --panel-2: #222226;
   --line: color-mix(in oklab, var(--fd-ink) 10%, transparent);
   --line-strong: color-mix(in oklab, var(--fd-ink) 18%, transparent);
   --ink: var(--fd-ink);
@@ -80,6 +80,8 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 .chip--ok { border-color: color-mix(in oklab, var(--fd-up) 55%, transparent); color: var(--fd-up); }
 .chip--accent { border-color: var(--accent); color: var(--accent); }
 
+/* A team named in a headline: TeamName sets the colour inline; --team-font picks the team's face. */
+.team-name--display { font-family: var(--team-font, var(--font-team)), var(--fd-font-display); letter-spacing: 0.02em; }
 .team-helmet { flex: none; width: 1.5rem; height: auto; border-radius: 4px; }
 .team-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--c, var(--soft)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); flex: none; }
 
@@ -230,7 +232,7 @@ details summary { cursor: pointer; color: var(--soft); }
 .strip__more:hover, .strip__more:focus-visible { color: var(--accent); }
 
 /* Hero: headline, real season and week, one main action (search), league switch. */
-.home-hero h1 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.1rem); font-stretch: 85%; letter-spacing: -0.01em; }
+.home-hero h1 { min-width: 0; overflow-wrap: anywhere; font-size: clamp(2rem, 1.4rem + 2.2vw, 3.1rem); font-stretch: 85%; letter-spacing: -0.01em; }
 .home-hero__photo {
   position: absolute; z-index: -2; inset: -1.5rem calc(-1 * var(--gutter)) 0; overflow: hidden; pointer-events: none;
   mask-image: linear-gradient(to bottom, #000 55%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
@@ -243,7 +245,7 @@ details summary { cursor: pointer; color: var(--soft); }
   background: linear-gradient(90deg, color-mix(in oklab, var(--fd-night) 88%, transparent) 0%, color-mix(in oklab, var(--fd-night) 60%, transparent) 45%, color-mix(in oklab, var(--fd-night) 20%, transparent) 100%);
 }
 @media (max-width: 699.98px) { .home-hero__photo::after { background: color-mix(in oklab, var(--fd-night) 72%, transparent); } }
-.home-hero__title { display: flex; align-items: center; gap: 0.75rem; }
+.home-hero__title { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .home-hero__emblem { width: clamp(2.25rem, 1.75rem + 2vw, 3rem); height: auto; flex: none; }
 .home-hero__weeks { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; margin: 0.6rem 0 0; font: 500 0.75rem/1.4 var(--fd-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
 .home-hero__actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap; margin-top: 1.1rem; }
@@ -380,7 +382,7 @@ body::before {
     repeating-linear-gradient(180deg, transparent 0 calc(var(--yard) - 1px), color-mix(in oklab, var(--fd-ink) 2.5%, transparent) calc(var(--yard) - 1px) var(--yard)),
     linear-gradient(180deg,
       color-mix(in oklab, var(--fd-night) 82%, transparent),
-      color-mix(in oklab, color-mix(in oklab, var(--fd-turf), var(--fd-surface)) 58%, transparent) 50%,
+      color-mix(in oklab, var(--fd-surface) 58%, transparent) 50%,
       color-mix(in oklab, var(--fd-night) 90%, transparent)),
     var(--atmos, none);
   /* Hash marks: two columns of short ticks between the yard lines, as on a field. */

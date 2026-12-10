@@ -9,6 +9,7 @@ import { ScoreStrip, type StripLeague } from "@/components/home/ScoreStrip";
 import { SectionError } from "@/components/home/SectionError";
 import { FilmRoom } from "@/components/home/FilmRoom";
 import { NAV } from "@/components/SiteHeader";
+import { TeamName } from "@/components/TeamName";
 import { Unavailable } from "@/components/Unavailable";
 import { getCollegeCurrentWeek, getCollegeWeekGames, getCollegeWeeks, getLatestPolls, getPreviousPoll, rankMapFrom } from "@/data/college";
 import { getCurrentWeek, getLatestResultsWeek, getPlayerCounts, getRecords, getWeekGames } from "@/data/nfl";
@@ -235,6 +236,10 @@ async function HeadlinesData({ searchParams }: { searchParams: Params }) {
 const pts = (n: number) => `${n} point${n === 1 ? "" : "s"}`;
 const spread = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 const nflName = (g: NflGame, side: "home" | "away") => (side === "home" ? g.homeNick ?? g.homeName : g.awayNick ?? g.awayName);
+/** An NFL team named in a headline: its colour and its own face. */
+const nflTeam = (g: NflGame, side: "home" | "away") => (
+  <TeamName display name={nflName(g, side)} color={side === "home" ? g.homeColor : g.awayColor} abbr={side === "home" ? g.homeAbbr : g.awayAbbr} />
+);
 
 /** Headlines from real results, lines and polls only, one of each kind before a second close finish. Four at most. */
 function headlines(nfl: Nfl, college: College): Headline[] {
@@ -248,7 +253,7 @@ function headlines(nfl: Nfl, college: College): Headline[] {
     out.push({
       key: `upset-${g.id}`, kind: `Upset · NFL ${stageLabel(g.gameType, g.week)}`, href: `/nfl/games/${g.slug}`,
       team: upset.winner === "home" ? g.homeAbbr : g.awayAbbr,
-      title: `${nflName(g, upset.winner)} beat the ${nflName(g, loser)} ${ws}–${ls}`,
+      title: <>{nflTeam(g, upset.winner)} beat the {nflTeam(g, loser)} {ws}–{ls}</>,
       detail: `Won as ${spread(upset.spread)}-point underdogs on the published line.`,
     });
   }
@@ -259,7 +264,7 @@ function headlines(nfl: Nfl, college: College): Headline[] {
     const when = kickoffParts(g.kickoffAt, !!g.kickoffTbd);
     out.push({
       key: `matchup-${g.id}`, kind: `Top-ranked matchup · College ${college.stage}`, href: `/college/games/${g.slug}`,
-      title: `No. ${matchup.awayRank} ${g.awayName} ${g.neutralSite ? "vs" : "at"} No. ${matchup.homeRank} ${g.homeName}`,
+      title: <>No. {matchup.awayRank} <TeamName display name={g.awayName} color={g.awayColor} /> {g.neutralSite ? "vs" : "at"} No. {matchup.homeRank} <TeamName display name={g.homeName} color={g.homeColor} /></>,
       detail: `${when.day}, ${when.time}. Ranks from the latest AP Top 25.`,
     });
   }
@@ -267,12 +272,15 @@ function headlines(nfl: Nfl, college: College): Headline[] {
   if (college?.poll && college.previousPoll) {
     const { poll, previousPoll } = college;
     const { risers, fallers } = pollMovers(poll.entries, previousPoll.entries);
-    const names = new Map([...previousPoll.entries, ...poll.entries].map((e) => [e.teamId, e.school]));
-    const move = (m: (typeof risers)[number]) =>
-      m.from === null ? `${names.get(m.teamId)} enters at No. ${m.to}` : m.to === null ? `${names.get(m.teamId)} drops out from No. ${m.from}` : `${names.get(m.teamId)} No. ${m.from} → No. ${m.to}`;
+    const teams = new Map([...previousPoll.entries, ...poll.entries].map((e) => [e.teamId, e]));
+    const move = (m: (typeof risers)[number]) => {
+      const t = teams.get(m.teamId);
+      const name = <TeamName display name={t?.school} color={t?.color} />;
+      return m.from === null ? <>{name} enters at No. {m.to}</> : m.to === null ? <>{name} drops out from No. {m.from}</> : <>{name} No. {m.from} → No. {m.to}</>;
+    };
     const lines = [
-      ...risers.slice(0, 2).map((m) => ({ text: move(m), tone: "up" as const })),
-      ...fallers.slice(0, 2).map((m) => ({ text: move(m), tone: "down" as const })),
+      ...risers.slice(0, 2).map((m) => ({ key: `up-${m.teamId}`, text: move(m), tone: "up" as const })),
+      ...fallers.slice(0, 2).map((m) => ({ key: `down-${m.teamId}`, text: move(m), tone: "down" as const })),
     ];
     if (lines.length) {
       const rel = releaseLabel(poll);
@@ -291,7 +299,9 @@ function headlines(nfl: Nfl, college: College): Headline[] {
   for (const c of close) {
     const g = c.game;
     const homeWon = g.homeScore! > g.awayScore!;
-    const name = (side: "home" | "away") => (c.league === "nfl" ? nflName(g as NflGame, side) : side === "home" ? g.homeName : g.awayName);
+    const name = (side: "home" | "away") => (c.league === "nfl"
+      ? nflTeam(g as NflGame, side)
+      : <TeamName display name={side === "home" ? g.homeName : g.awayName} color={side === "home" ? g.homeColor : g.awayColor} />);
     const [w, l] = homeWon ? (["home", "away"] as const) : (["away", "home"] as const);
     const [ws, ls] = homeWon ? [g.homeScore, g.awayScore] : [g.awayScore, g.homeScore];
     out.push({
@@ -299,7 +309,7 @@ function headlines(nfl: Nfl, college: College): Headline[] {
       kind: `Close finish · ${c.league === "nfl" ? "NFL" : "College"} ${stageLabel(g.gameType, g.week)}`,
       href: c.league === "nfl" ? `/nfl/games/${g.slug}` : `/college/games/${g.slug}`,
       team: c.league === "nfl" ? (homeWon ? g.homeAbbr : g.awayAbbr) : undefined,
-      title: c.margin === 0 ? `${name("away")} and ${name("home")} tied ${ws}–${ls}` : `${name(w)} edged ${name(l)} ${ws}–${ls}`,
+      title: c.margin === 0 ? <>{name("away")} and {name("home")} tied {ws}–{ls}</> : <>{name(w)} edged {name(l)} {ws}–{ls}</>,
       detail: c.margin === 0 ? "Ended level." : `Decided by ${pts(c.margin)}${g.overtime ? " in overtime" : ""}.`,
     });
   }
@@ -336,7 +346,7 @@ function hubs(nfl: Nfl, college: College, players: { nfl: number; college: numbe
     { title: "Standings", href: "/college/standings", icon: "analytics", fact: college ? `${college.current.season} FBS conferences` : null, blurb: "Conference tables with overall records.", photo: PHOTOS.fiftyYardLine.src },
     {
       title: "Rankings", href: "/college", icon: "watchlist",
-      fact: college?.poll?.entries[0] ? `No. 1 ${college.poll.entries[0].school}` : null,
+      fact: college?.poll?.entries[0] ? <>No. 1 <TeamName display name={college.poll.entries[0].school} color={college.poll.entries[0].color} /></> : null,
       blurb: college?.poll ? `${college.poll.poll}, ${releaseLabel(college.poll)}.` : "AP, Coaches and Playoff Committee polls.", photo: PHOTOS.lightTowersSunset.src,
     },
     { title: "Players", href: "/search", icon: "fantasy", fact: playerTotal ? `${n(playerTotal)} players` : null, blurb: "Search NFL and college careers, linked.", photo: PHOTOS.nightSideline.src },

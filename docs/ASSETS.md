@@ -95,3 +95,23 @@ exception to the "no team logos" rule above, which still applies to photos.
 
 `apps/web/src/components/TeamMark.tsx` maps abbreviations to files; teams without a mark
 (college, future renames) fall back to the colour dot. To replace a mark, drop a same-named WebP in.
+
+## Fonts (`apps/web/src/fonts/`)
+
+Self-hosted with `next/font/local` (`src/fonts/index.ts`). Indian Steeds is the display face for
+headings and preloads; team faces have `preload: false` and download only when a page names that
+team. `TeamName` (`src/components/TeamName.tsx`) sets a team's name in its own face (eight NFL clubs
+have one) or in Killer College, and in its colour from `teams.color_primary`, lightened by
+`readableTeamColor` until it reaches 4.5:1 on the panel ground.
+
+Licences (FontSpace): Indian Steeds is freeware but **commercial use requires a donation**; every
+other face is **freeware, non-commercial**. Before the site earns money, buy or replace them.
+Not used from the collection: the "Demo" fonts (Cowboys, Friday Night Lights, Super Rich Expanded,
+UT Unisportion; personal use and watermarked glyphs) and the dingbat fonts (Fly Eagles Fly,
+LMS Monday Night Football). Full list with links at `/credits`.
+
+## Palette
+
+Neutral graphite (`landing/brand/tokens.css`): ground `#111113`, panels `#18181b` / `#222226`,
+ink `#f4f4f5`, soft `#a1a1aa`, dim `#8e8e98`, chalk accent `#e4e4e7`. Colour comes from the teams.
+The FDI marks and app icons still use the earlier navy/green until the new logo lands.

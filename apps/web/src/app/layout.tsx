@@ -3,6 +3,7 @@ import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { FreshnessBar } from "@/components/FreshnessBar";
+import { fontVariables } from "@/fonts";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"] });
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${geist.variable} ${geistMono.variable} ${fontVariables}`}>
       <body>
         <a className="skip" href="#content">Skip to content</a>
         <SiteHeader />
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Fourth Down Intelligence is a working name. Not affiliated with the NFL, the NCAA, any conference, team or sportsbook. Team names and marks belong to their owners.
             NFL data from <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC-BY-4.0). College data provided by{" "}
             <a href="https://collegefootballdata.com">CollegeFootballData.com</a>. See <a href="/status">data sources</a> for terms
-            and update times, and <a href="/credits">photo and video credits</a>.
+            and update times, and <a href="/credits">photo, font and video credits</a>.
           </p>
         </footer>
       </body>

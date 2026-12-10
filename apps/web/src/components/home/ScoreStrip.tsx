@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TeamHelmet } from "@/components/TeamMark";
+import { TeamName } from "@/components/TeamName";
 import { kickoffParts } from "@/lib/time";
 
 /** The fields a scoreboard card reads; NFL and college game rows both carry them. */
@@ -11,7 +12,7 @@ export interface StripGame {
   kickoffTbd?: boolean | null;
   neutralSite: boolean | null;
   overtime: boolean | null;
-  homeAbbr?: string | null; awayAbbr?: string | null;
+  homeAbbr?: string | null; awayAbbr?: string | null; homeColor?: string | null; awayColor?: string | null;
   homeId: number; homeName: string; homeNick: string | null; homeScore: number | null;
   awayId: number; awayName: string; awayNick: string | null; awayScore: number | null;
 }
@@ -40,12 +41,12 @@ function ScoreCard({ league, game: g }: { league: StripLeague; game: StripGame }
   const final = g.status === "final" && g.homeScore !== null && g.awayScore !== null;
   const when = kickoffParts(g.kickoffAt, !!g.kickoffTbd);
   const name = (full: string, nick: string | null) => (league.league === "nfl" ? nick ?? full : full);
-  const row = (id: number, abbr: string | null | undefined, full: string, nick: string | null, score: number | null, won: boolean) => {
+  const row = (id: number, abbr: string | null | undefined, color: string | null | undefined, full: string, nick: string | null, score: number | null, won: boolean) => {
     const rank = league.ranks?.get(id);
     return (
       <span className={`strip__team${final && won ? " is-won" : ""}`}>
         {league.league === "nfl" ? <TeamHelmet abbr={abbr} size={22} /> : rank ? <span className="strip__rank">{rank}</span> : null}
-        <span className="strip__name">{name(full, nick)}</span>
+        <span className="strip__name"><TeamName name={name(full, nick)} color={color} /></span>
         {final ? <span className="strip__score">{score}</span> : null}
       </span>
     );
@@ -63,8 +64,8 @@ function ScoreCard({ league, game: g }: { league: StripLeague; game: StripGame }
           <span className={final ? "strip__final" : undefined}>{final ? (g.overtime ? "Final/OT" : "Final") : when.day}</span>
         </span>
         <span className="strip__teams" aria-hidden="true">
-          {row(g.awayId, g.awayAbbr, g.awayName, g.awayNick, g.awayScore, final && g.awayScore! > g.homeScore!)}
-          {row(g.homeId, g.homeAbbr, g.homeName, g.homeNick, g.homeScore, final && g.homeScore! > g.awayScore!)}
+          {row(g.awayId, g.awayAbbr, g.awayColor, g.awayName, g.awayNick, g.awayScore, final && g.awayScore! > g.homeScore!)}
+          {row(g.homeId, g.homeAbbr, g.homeColor, g.homeName, g.homeNick, g.homeScore, final && g.homeScore! > g.awayScore!)}
         </span>
         {final ? null : <span className="strip__time" aria-hidden="true">{when.time}</span>}
       </Link>

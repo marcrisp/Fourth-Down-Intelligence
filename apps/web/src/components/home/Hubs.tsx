@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/brand";
 
 export interface Hub {
@@ -7,7 +8,7 @@ export interface Hub {
   href: string;
   icon: IconName;
   /** One real count or fact, e.g. "32 teams". Null when the data isn't imported. */
-  fact: string | null;
+  fact: ReactNode | null;
   blurb: string;
   /** Decorative photo across the top of the tile (src/lib/media.ts). */
   photo: string;

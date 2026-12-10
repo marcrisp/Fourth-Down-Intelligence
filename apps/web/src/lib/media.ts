@@ -40,6 +40,20 @@ export const PHOTOS = {
   },
 } satisfies Record<string, Photo>;
 
+/** Display fonts in apps/web/src/fonts (from the owner's collection, via FontSpace). */
+export const FONTS = [
+  { name: "Indian Steeds", use: "Headings site-wide", license: "Freeware; commercial use requires a donation", source: "https://www.fontspace.com/indian-steeds-2-font-f91139" },
+  { name: "Killer College", use: "Team names without their own face", license: "Freeware, non-commercial", source: "https://www.fontspace.com/killer-college-font-f23490" },
+  { name: "NFL Detroit Lions", use: "Lions", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-detroit-lions-font-f20183" },
+  { name: "NFL Jacksonville Jaguars", use: "Jaguars", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-jacksonville-jaguars-font-f20180" },
+  { name: "NFL San Diego Chargers", use: "Chargers", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-san-diego-chargers-font-f20181" },
+  { name: "NFL Miami Dolphins", use: "Dolphins", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-miami-dolphins-font-f20182" },
+  { name: "NFL Minnesota Vikings", use: "Vikings", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-minnesota-vikings-font-f20179" },
+  { name: "Go Eagles", use: "Eagles", license: "Freeware, non-commercial", source: "https://www.fontspace.com/go-eagles-font-f173244" },
+  { name: "NFL Seattle Seahawks Flat", use: "Seahawks", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-seattle-seahawks-flat-font-f20177" },
+  { name: "NFL Tampa Bay Buccaneers", use: "Buccaneers", license: "Freeware, non-commercial", source: "https://www.fontspace.com/nfl-tampa-bay-buccaneers-font-f20468" },
+];
+
 export interface FilmChannel {
   name: string;
   league: "nfl" | "college";
