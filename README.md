@@ -24,9 +24,6 @@ team logos, and the yellow first-down line as the secondary colour.
 |---|---|---|
 | ![NFL standings with team logos](docs/screenshots/app-nfl-standings.jpg) | ![Kansas City Chiefs team page](docs/screenshots/app-nfl-team.jpg) | ![Vikings at Patriots game page](docs/screenshots/app-nfl-game.jpg) |
 
-## The landing page
-
-![Desktop hero](docs/screenshots/desktop-hero.jpg)
 
 ## What's here
 
