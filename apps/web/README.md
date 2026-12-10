@@ -50,6 +50,41 @@ unchanged files (history is still deduplicated).
 | `src/ingest/providers/cfbd/`, `src/ingest/college.ts` | College loader: conferences, teams, games, rosters, polls, coaches, and draft-based college-to-NFL links. Guards the monthly API quota |
 | `src/data/nfl.ts` | Read queries for pages. Every query waits for a request, so pages never show a build-time copy |
 | `src/lib/` | Records, kickoff time zones, line formatting, all unit tested |
+| `src/components/ui/` | Shared UI primitives (Panel, DataTable, StatGrid, Timestamp, SourceBadge, Chip, ValueKind, Unavailable). Docs in its README; live examples at `/ui` |
 | `src/app/` | Pages: dashboard, NFL standings, schedule, team, player, game, search, data sources, health |
 
 See [`docs/PHASE-1.md`](../../docs/PHASE-1.md) for the data sources, limitations and next steps.
+
+## Adding a data provider
+
+Every provider implements the adapter contract in
+[`src/ingest/contract.ts`](src/ingest/contract.ts). The shared runner does the
+fetching, hashing, validation, transactions and the `ingest_runs` log; an
+adapter only describes its datasets.
+
+1. **Provider module** in `src/ingest/providers/<name>/normalize.ts`:
+   - a `SOURCE` descriptor (key, name, homepage, licence note matching
+     [`docs/DATA-SOURCES.md`](../../docs/DATA-SOURCES.md))
+   - URL builders
+   - a zod schema per dataset. Validate at the boundary and never coerce bad
+     data into plausible values.
+   - pure normalize functions, unit tested against real sample rows saved in
+     `__fixtures__/`.
+2. **Adapter** (`src/ingest/<name>.ts`) exporting a `ProviderAdapter`:
+   - `fetcher(opts)`: the fetch with this provider's auth. Keys come from env
+     and stay server-side.
+   - `datasets(ctx)`: the ordered dataset list for a run. Mark the dataset
+     everything else maps onto as `critical`, use `allowEmpty` for API queries
+     that may legitimately return nothing, and `alwaysWrite` only when a write
+     depends on other data.
+   - `preflight(ctx, planned)` (optional): quota or credential checks. Throw to
+     abort before anything is fetched.
+   - `write(tx, rows, runId)` per dataset: upsert current state, append to the
+     `*_snapshots` tables only when a fingerprint changed, and return
+     `{ written, warnings }`. It must be idempotent.
+3. **Contract test**: add `src/ingest/<name>.contract.test.ts` calling
+   `describeAdapterContract` with fixtures and one malformed response. The kit
+   checks that the first import succeeds, unchanged content is skipped, a forced
+   re-run adds no history, and a malformed response fails with nothing written.
+4. **CLI and register**: add an `ingest:<name>` script, an ADR, and a row in
+   `docs/DATA-SOURCES.md`.

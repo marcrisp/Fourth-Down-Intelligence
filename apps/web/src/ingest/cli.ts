@@ -31,6 +31,7 @@ async function main() {
   console.log(`Done in ${((Date.now() - started) / 1000).toFixed(1)}s`);
   await db().$client.end();
   if (results.some((r) => r.status === "failed")) process.exitCode = 1;
+  if (results.some((r) => r.status === "locked")) console.log("Some datasets were skipped because another run of them was in progress.");
 }
 
 main().catch(async (err) => {

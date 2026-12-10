@@ -5,7 +5,8 @@ import { Unavailable } from "@/components/Unavailable";
 import { getGame, getHeadToHead } from "@/data/nfl";
 import { atsResult, formatMoneyline, formatSpread, formatTotal } from "@/lib/lines";
 import { formatRecord } from "@/lib/records";
-import { formatKickoff, formatTimestamp } from "@/lib/time";
+import { formatKickoff } from "@/lib/time";
+import { DataTable, Panel, Timestamp } from "@/components/ui";
 
 export default function GamePage({ params }: PageProps<"/nfl/games/[slug]">) {
   return (
@@ -48,17 +49,15 @@ async function Game({ params }: { params: PageProps<"/nfl/games/[slug]">["params
       </div>
 
       <div className="grid-2">
-        <section className="panel" aria-labelledby="lines-h">
-          <header><h2 id="lines-h">Published lines</h2><span className="label">Source: nflverse schedules</span></header>
+        <Panel id="lines" title={<>Published lines</>} aside={<><span className="label">Source: nflverse schedules</span></>}>
           {latestOdds ? (
             <>
-              <div className="scroll-x">
-                <table className="table">
+              <DataTable caption="Published lines, one row per recorded change">
                   <thead><tr><th scope="col">Recorded</th><th scope="col">Spread</th><th scope="col">Total</th><th scope="col" className="r">{g.awayAbbr} ML</th><th scope="col" className="r">{g.homeAbbr} ML</th></tr></thead>
                   <tbody>
                     {g.oddsHistory.map((o) => (
                       <tr key={o.id}>
-                        <td className="dim small">{formatTimestamp(o.capturedAt)}</td>
+                        <td className="dim small"><Timestamp date={o.capturedAt} /></td>
                         <td className="mono">{formatSpread(o.spreadLine, g.homeAbbr, g.awayAbbr) ?? "n/a"}</td>
                         <td className="mono">{formatTotal(o.totalLine) ?? "n/a"}</td>
                         <td className="mono r">{formatMoneyline(o.awayMoneyline) ?? "n/a"}</td>
@@ -66,8 +65,7 @@ async function Game({ params }: { params: PageProps<"/nfl/games/[slug]">["params
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+              </DataTable>
               {final && latestOdds.spreadLine !== null && (
                 <p className="body small">
                   Against the published spread: {ats === "push" ? "push" : `${ats === "home" ? g.homeName : g.awayName} covered`}.
@@ -84,10 +82,9 @@ async function Game({ params }: { params: PageProps<"/nfl/games/[slug]">["params
           ) : (
             <div className="body"><Unavailable title="No line published for this game.">The source has no spread, total or moneyline for it.</Unavailable></div>
           )}
-        </section>
+        </Panel>
 
-        <section className="panel" aria-labelledby="h2h-h">
-          <header><h2 id="h2h-h">Head to head</h2><span className="label">Imported seasons only</span></header>
+        <Panel id="h2h" title={<>Head to head</>} aside={<><span className="label">Imported seasons only</span></>}>
           {h2h.length === 0 ? <div className="body muted">No earlier meetings in the imported seasons.</div> : (
             <ul className="plain body">
               {h2h.map((m) => (
@@ -99,20 +96,19 @@ async function Game({ params }: { params: PageProps<"/nfl/games/[slug]">["params
               ))}
             </ul>
           )}
-        </section>
+        </Panel>
       </div>
 
-      <section className="panel" aria-labelledby="hist-h">
-        <header><h2 id="hist-h">Change log</h2><span className="label">Status and score as recorded</span></header>
+      <Panel id="hist" title={<>Change log</>} aside={<><span className="label">Status and score as recorded</span></>}>
         <ul className="plain body small">
           {g.history.map((s) => (
             <li key={s.id}>
-              <span className="dim">{formatTimestamp(s.capturedAt)}</span> · {s.status}
+              <span className="dim"><Timestamp date={s.capturedAt} /></span> · {s.status}
               {s.status === "final" ? ` ${g.awayAbbr} ${s.awayScore}, ${g.homeAbbr} ${s.homeScore}` : ` kickoff ${formatKickoff(s.kickoffAt)}`}
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
     </>
   );
 }

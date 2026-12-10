@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCollegeGame } from "@/data/college";
 import { formatRecord } from "@/lib/records";
-import { formatKickoff, formatKickoffDate, formatTimestamp } from "@/lib/time";
+import { formatKickoff, formatKickoffDate } from "@/lib/time";
+import { Panel, Timestamp } from "@/components/ui";
 
 export default function Page({ params }: PageProps<"/college/games/[id]">) {
   return (
@@ -36,8 +37,7 @@ async function Game({ params }: { params: PageProps<"/college/games/[id]">["para
         <p className="muted small">{g.venueName ?? "Venue not reported"}{g.neutralSite ? " (neutral site)" : ""}</p>
       </div>
       <div className="grid-2">
-        <section className="panel" aria-labelledby="h2h-h">
-          <header><h2 id="h2h-h">Head to head</h2><span className="label">Imported seasons only</span></header>
+        <Panel id="h2h" title={<>Head to head</>} aside={<><span className="label">Imported seasons only</span></>}>
           {g.h2h.length === 0 ? <div className="body muted">No other meetings in the imported seasons.</div> : (
             <ul className="plain body">
               {g.h2h.map((m) => (
@@ -45,16 +45,15 @@ async function Game({ params }: { params: PageProps<"/college/games/[id]">["para
               ))}
             </ul>
           )}
-        </section>
-        <section className="panel" aria-labelledby="log-h">
-          <header><h2 id="log-h">Change log</h2></header>
+        </Panel>
+        <Panel id="log" title={<>Change log</>}>
           <ul className="plain body small">
             {g.history.map((s) => (
-              <li key={s.id}><span className="dim">{formatTimestamp(s.capturedAt)}</span> · {s.status}{s.status === "final" ? ` ${s.awayScore}-${s.homeScore}` : ""}</li>
+              <li key={s.id}><span className="dim"><Timestamp date={s.capturedAt} /></span> · {s.status}{s.status === "final" ? ` ${s.awayScore}-${s.homeScore}` : ""}</li>
             ))}
           </ul>
           <p className="table-note">Lines, box scores and player stats for college games arrive in Phases 2 and 4.</p>
-        </section>
+        </Panel>
       </div>
     </>
   );

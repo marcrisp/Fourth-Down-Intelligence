@@ -19,6 +19,8 @@ data from CollegeFootballData. Neither is a live feed yet.
 | [`landing/brand/tokens.css`](landing/brand/tokens.css) | Brand tokens: colours, type, radius. The one place to rebrand | Shared with the future platform |
 | [`landing/css/components.css`](landing/css/components.css) | Reusable components: button, wordmark, Illustrative badge, source stamp, Why button, segmented control, field, explanation panel | Shared with the future platform |
 | [`docs/PLATFORM-SPEC.md`](docs/PLATFORM-SPEC.md) | Full product specification for the platform | Phase 1 of 6 in progress |
+| [`docs/adr/`](docs/adr/README.md) | Architecture decision records: every expensive-to-reverse decision | Reference |
+| [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md) | Data licensing and cost register: terms, commercial status, costs | Reference |
 | [`docs/PHASE-1.md`](docs/PHASE-1.md) | Phase 1 report: sources, limitations, schema, env vars, tests, next steps | Reference |
 | [`docs/BRIEF.md`](docs/BRIEF.md) | Landing page creative brief, feeling curve and feel-check results | Reference |
 | [`docs/ASSETS.md`](docs/ASSETS.md) | Hero layer contract and how to swap the placeholder art for photography | Reference |

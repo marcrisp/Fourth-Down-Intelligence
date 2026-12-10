@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Unavailable } from "@/components/Unavailable";
 import { getLinksForNfl } from "@/data/college";
 import { STATUS_LABEL, getPlayer } from "@/data/nfl";
-import { formatTimestamp } from "@/lib/time";
+import { DataTable, Panel, Stat, StatGrid, Timestamp } from "@/components/ui";
 
 export default function PlayerPage({ params }: PageProps<"/nfl/players/[id]">) {
   return (
@@ -50,14 +50,14 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
           </p>
           <h1>{p.fullName}</h1>
         </div>
-        <dl className="facts">
-          <div><dt>Jersey</dt><dd>{c?.jersey ?? "n/a"}</dd></div>
-          <div><dt>Age</dt><dd>{age(p.birthDate) ?? "n/a"}</dd></div>
-          <div><dt>Height / weight</dt><dd>{[height(p.heightIn), p.weightLb ? `${p.weightLb} lb` : null].filter(Boolean).join(", ") || "n/a"}</dd></div>
-          <div><dt>College</dt><dd>{p.college ?? "n/a"}</dd></div>
-          <div><dt>Drafted</dt><dd>{p.draftYear ? `${p.draftYear}, round ${p.draftRound}, pick ${p.draftPick}${p.draftTeamAbbr ? ` (${p.draftTeamAbbr})` : ""}` : "Undrafted or not reported"}</dd></div>
-          <div><dt>Rookie season</dt><dd>{p.rookieSeason ?? "n/a"}</dd></div>
-        </dl>
+        <StatGrid>
+          <Stat label={<>Jersey</>}>{c?.jersey ?? "n/a"}</Stat>
+          <Stat label={<>Age</>}>{age(p.birthDate) ?? "n/a"}</Stat>
+          <Stat label={<>Height / weight</>}>{[height(p.heightIn), p.weightLb ? `${p.weightLb} lb` : null].filter(Boolean).join(", ") || "n/a"}</Stat>
+          <Stat label={<>College</>}>{p.college ?? "n/a"}</Stat>
+          <Stat label={<>Drafted</>}>{p.draftYear ? `${p.draftYear}, round ${p.draftRound}, pick ${p.draftPick}${p.draftTeamAbbr ? ` (${p.draftTeamAbbr})` : ""}` : "Undrafted or not reported"}</Stat>
+          <Stat label={<>Rookie season</>}>{p.rookieSeason ?? "n/a"}</Stat>
+        </StatGrid>
       </div>
 
       {collegeLinks.map((l) => (
@@ -69,10 +69,8 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
         </div>
       ))}
       <div className="grid-2">
-        <section className="panel" aria-labelledby="hist-h">
-          <header><h2 id="hist-h">Roster history</h2><span className="label">Every recorded change</span></header>
-          <div className="scroll-x">
-            <table className="table">
+        <Panel id="hist" title={<>Roster history</>} aside={<><span className="label">Every recorded change</span></>}>
+          <DataTable caption={<>{p.fullName} roster history</>}>
               <thead><tr><th scope="col">Season</th><th scope="col">Week</th><th scope="col">Team</th><th scope="col">Pos</th><th scope="col">Status</th><th scope="col">Recorded</th></tr></thead>
               <tbody>
                 {p.history.map((h, i) => (
@@ -82,18 +80,16 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
                     <td><Link href={`/nfl/teams/${h.teamAbbr}`}>{h.teamAbbr}</Link></td>
                     <td>{h.position}{h.depth && h.depth !== h.position ? <span className="dim"> ({h.depth})</span> : null}</td>
                     <td>{STATUS_LABEL[h.status ?? ""] ?? h.status}{h.statusDetail ? <span className="dim mono"> {h.statusDetail}</span> : null}</td>
-                    <td className="dim small">{formatTimestamp(h.capturedAt)}</td>
+                    <td className="dim small"><Timestamp date={h.capturedAt} /></td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+          </DataTable>
           <p className="table-note">{seasons.length} team-season{seasons.length === 1 ? "" : "s"} on record. History starts with the first imported season, so earlier career moves may be missing.</p>
-        </section>
+        </Panel>
 
         <div className="stack">
-          <section className="panel" aria-labelledby="ids-h">
-            <header><h2 id="ids-h">Linked identities</h2></header>
+          <Panel id="ids" title={<>Linked identities</>}>
             <div className="body">
               <p className="dim small" style={{ marginBottom: "0.6rem" }}>The same player across data providers. These links are how stats, fantasy and news sources will join up in later phases.</p>
               <dl className="ids">
@@ -102,15 +98,14 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
                 ))}
               </dl>
             </div>
-          </section>
-          <section className="panel" aria-labelledby="next-h">
-            <header><h2 id="next-h">Stats, fantasy and news</h2></header>
+          </Panel>
+          <Panel id="next" title={<>Stats, fantasy and news</>}>
             <div className="body">
               <Unavailable title="Not built yet.">
                 Player statistics and news arrive in Phase 2, fantasy profiles and projections in Phase 3.
               </Unavailable>
             </div>
-          </section>
+          </Panel>
         </div>
       </div>
     </>

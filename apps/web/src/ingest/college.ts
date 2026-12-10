@@ -10,7 +10,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
 import {
-  coaches, conferences, dataSources, games, gameSnapshots, ingestRuns, leagues, playerExternalIds, playerLinks, players,
+  coaches, conferences, games, gameSnapshots, ingestRuns, playerExternalIds, playerLinks, players,
   pollSnapshots, rosterSnapshots, teamCoachSeasons, teamExternalIds, teams,
 } from "@/db/schema";
 import { fetchText as defaultFetch } from "./http";
@@ -19,7 +19,8 @@ import {
   normalizeCollegeGame, parseJson,
 } from "./providers/cfbd/normalize";
 import { fingerprint } from "./providers/nflverse/normalize";
-import { runDataset, type DatasetResult, type Tx } from "./runner";
+import { dataset, planAdapter, runAdapter, type ProviderAdapter } from "./contract";
+import type { DatasetResult, Tx } from "./runner";
 
 const LEAGUE = "NCAAF";
 
@@ -50,14 +51,6 @@ export async function getUsage(fetchText: (url: string) => Promise<string>): Pro
   return JSON.parse(await fetchText(URLS.info)) as Usage;
 }
 
-export async function ensureCollegeReference(db: DB) {
-  await db.insert(leagues).values([{ id: "NFL", name: "National Football League" }, { id: "NCAAF", name: "NCAA Football" }]).onConflictDoNothing();
-  await db
-    .insert(dataSources)
-    .values({ key: SOURCE.key, name: SOURCE.name, homepage: SOURCE.homepage, licenseNote: SOURCE.licenseNote })
-    .onConflictDoUpdate({ target: dataSources.key, set: { licenseNote: SOURCE.licenseNote, homepage: SOURCE.homepage } });
-}
-
 /** Draft years already imported successfully. Completed drafts never change, so they aren't fetched again. */
 async function doneDraftYears(db: DB): Promise<Set<number>> {
   const rows = await db
@@ -67,58 +60,60 @@ async function doneDraftYears(db: DB): Promise<Set<number>> {
   return new Set(rows.map((r) => Number(r.dataset.split(":")[1])));
 }
 
-export async function planCollegeCalls(db: DB, opts: Pick<IngestCollegeOptions, "seasons" | "draftYears" | "force">) {
-  const done = opts.force ? new Set<number>() : await doneDraftYears(db);
-  const draftYears = opts.draftYears.filter((y) => !done.has(y));
-  // conferences + teams, then per season: 2 game calls, 2 roster calls, rankings, coaches
-  const calls = 2 + opts.seasons.length * 6 + draftYears.length;
-  return { calls, draftYears };
+/**
+ * CollegeFootballData: bearer-token JSON API with a monthly call quota.
+ * One dataset is one request, so the plan length is the call cost.
+ */
+export const cfbdAdapter: ProviderAdapter<IngestCollegeOptions> = {
+  source: SOURCE,
+  fetcher: (opts) => cfbdFetcher(opts.apiKey),
+  datasets: async ({ db, opts }) => {
+    const done = opts.force ? new Set<number>() : await doneDraftYears(db);
+    const latest = Math.max(...opts.seasons);
+    const json = { parse: parseJson, allowEmpty: true };
+    return [
+      dataset({ ...json, name: "conferences", url: URLS.conferences, schema: ConferenceRow, write: writeConferences }),
+      dataset({ ...json, allowEmpty: false, critical: true, name: "teams", url: URLS.teams(latest), schema: TeamRow, write: writeTeams }),
+      ...[...opts.seasons].sort().flatMap((season) => [
+        ...(["fbs", "fcs"] as const).map((cls) =>
+          dataset({ ...json, name: `games:${season}:${cls}`, url: URLS.games(season, cls), schema: GameRow, maxRejectRate: 0.01, write: writeGames }),
+        ),
+        ...(["fbs", "fcs"] as const).map((cls) =>
+          dataset({
+            ...json, name: `roster:${season}:${cls}`, url: URLS.roster(season, cls), schema: RosterRow, maxRejectRate: 0.02,
+            write: (tx, rows, runId) => writeRoster(tx, rows, runId, season),
+          }),
+        ),
+        dataset({ ...json, name: `rankings:${season}`, url: URLS.rankings(season), schema: PollWeekRow, write: writePolls }),
+        dataset({ ...json, name: `coaches:${season}`, url: URLS.coaches(season), schema: CoachRow, write: (tx, rows, runId) => writeCoaches(tx, rows, runId, season) }),
+      ]),
+      // Links depend on NFL data that may have changed since the last run, so drafts always write.
+      ...opts.draftYears
+        .filter((y) => !done.has(y))
+        .map((year) => dataset({ ...json, alwaysWrite: true, name: `draft:${year}`, url: URLS.draft(year), schema: DraftPickRow, write: writeDraft })),
+    ];
+  },
+  preflight: async ({ fetchText, opts }, planned) => {
+    const usage = await getUsage(fetchText);
+    const reserve = opts.reserve ?? 100;
+    opts.log?.(`CFBD quota: ${usage.remainingCalls} of ${usage.monthlyLimit} calls left (resets ${usage.resetAt}). This run needs up to ${planned.length}.`);
+    if (usage.remainingCalls - planned.length < reserve) {
+      throw new Error(`Not enough CFBD calls left: ${usage.remainingCalls} remaining, this run needs ${planned.length}, and ${reserve} are held in reserve.`);
+    }
+  },
+};
+
+export async function planCollegeCalls(db: DB, opts: IngestCollegeOptions) {
+  const planned = await planAdapter(db, cfbdAdapter, { ...opts, fetchText: async () => "[]" });
+  const draftYears = planned.filter((d) => d.name.startsWith("draft:")).map((d) => Number(d.name.split(":")[1]));
+  return { calls: planned.length, draftYears };
 }
 
-export async function ingestCollege(db: DB, opts: IngestCollegeOptions): Promise<{ results: DatasetResult[]; usage: Usage | null; plannedCalls: number }> {
+export async function ingestCollege(db: DB, opts: IngestCollegeOptions): Promise<{ results: DatasetResult[]; usage: Usage | null }> {
+  const results = await runAdapter(db, cfbdAdapter, opts);
   const fetchText = opts.fetchText ?? cfbdFetcher(opts.apiKey);
-  const log = opts.log ?? (() => {});
-  await ensureCollegeReference(db);
-
-  const { calls, draftYears } = await planCollegeCalls(db, opts);
-  const usage = await getUsage(fetchText);
-  const reserve = opts.reserve ?? 100;
-  log(`CFBD quota: ${usage.remainingCalls} of ${usage.monthlyLimit} calls left (resets ${usage.resetAt}). This run needs up to ${calls}.`);
-  if (usage.remainingCalls - calls < reserve) {
-    throw new Error(`Not enough CFBD calls left: ${usage.remainingCalls} remaining, this run needs ${calls}, and ${reserve} are held in reserve.`);
-  }
-
-  const common = { db, sourceKey: SOURCE.key, fetchText, force: opts.force, parse: parseJson, allowEmpty: true };
-  const results: DatasetResult[] = [];
-  const latest = Math.max(...opts.seasons);
-
-  results.push(await runDataset({ ...common, dataset: "conferences", url: URLS.conferences, schema: ConferenceRow, write: writeConferences }));
-  const teamsRun = await runDataset({ ...common, allowEmpty: false, dataset: "teams", url: URLS.teams(latest), schema: TeamRow, write: writeTeams });
-  results.push(teamsRun);
-  if (teamsRun.status === "failed") return { results, usage, plannedCalls: calls };
-
-  for (const season of [...opts.seasons].sort()) {
-    for (const cls of ["fbs", "fcs"] as const) {
-      results.push(await runDataset({ ...common, dataset: `games:${season}:${cls}`, url: URLS.games(season, cls), schema: GameRow, maxRejectRate: 0.01, write: writeGames }));
-    }
-    for (const cls of ["fbs", "fcs"] as const) {
-      results.push(
-        await runDataset({
-          ...common, dataset: `roster:${season}:${cls}`, url: URLS.roster(season, cls), schema: RosterRow, maxRejectRate: 0.02,
-          write: (tx, rows, runId) => writeRoster(tx, rows, runId, season),
-        }),
-      );
-    }
-    results.push(await runDataset({ ...common, dataset: `rankings:${season}`, url: URLS.rankings(season), schema: PollWeekRow, write: writePolls }));
-    results.push(
-      await runDataset({ ...common, dataset: `coaches:${season}`, url: URLS.coaches(season), schema: CoachRow, write: (tx, rows, runId) => writeCoaches(tx, rows, runId, season) }),
-    );
-  }
-  for (const year of draftYears) {
-    results.push(await runDataset({ ...common, force: true, dataset: `draft:${year}`, url: URLS.draft(year), schema: DraftPickRow, write: writeDraft }));
-  }
-  const after = await getUsage(fetchText).catch(() => null);
-  return { results, usage: after ?? usage, plannedCalls: calls };
+  const usage = await getUsage(fetchText).catch(() => null);
+  return { results, usage };
 }
 
 // ------------------------------------------------------------- reference
