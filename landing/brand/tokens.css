@@ -33,7 +33,10 @@
   /* Neutral accent: chalk. Colour on the site comes from the teams (TeamName). */
   --fd-line:       #e4e4e7;   /* on dark grounds                       */
   --fd-line-ink:   #111113;   /* text on the line colour               */
-  --fd-line-deep:  #3f3f46;   /* same hue, for chalk grounds (4.5:1+)  */
+  --fd-line-deep:  #3f3f46;
+
+  /* Secondary: the broadcast first-down line. Markers only (dividers, labels, corner accents), never body text. */
+  --fd-first-down: #f2c230;   /* same hue, for chalk grounds (4.5:1+)  */
 
   /* Data states. Used only inside data, never as decoration. */
   --fd-up:   #8fd19e;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeamLogo } from "@/components/TeamMark";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Unavailable } from "@/components/Unavailable";
@@ -118,6 +119,7 @@ function Side({ abbr, name, color, rec, score, qb, qbId, coach }: {
 }) {
   return (
     <div className="side" style={{ ["--c" as string]: color ?? undefined }}>
+      <TeamLogo abbr={abbr} color={color} size={64} className="side__logo" />
       <Link href={`/nfl/teams/${abbr}`} className="side__name">{name}</Link>
       <span className="mono dim">{rec}</span>
       <span className="side__score num">{score ?? "–"}</span>

@@ -18,6 +18,7 @@
   --soft: var(--fd-ink-soft);
   --dim: var(--fd-ink-dim);
   --accent: var(--fd-line);
+  --first-down: var(--fd-first-down);
   /* App-wide photo under the night-field scrim (docs/ASSETS.md, credits at /credits). */
   --atmos: url("/photos/atmos-night-stadium.webp");
   --gutter: clamp(1rem, 3vw, 2rem);
@@ -57,7 +58,7 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 /* Green corner accent: a first-down-line bracket on the top-left corner, drawn over the border. */
 .panel::before {
   content: ""; position: absolute; z-index: 1; top: -1px; left: -1px; width: 1.1rem; height: 1.1rem; pointer-events: none;
-  border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); border-top-left-radius: var(--fd-r-lg);
+  border-top: 2px solid var(--first-down); border-left: 2px solid var(--first-down); border-top-left-radius: var(--fd-r-lg);
 }
 .panel > header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .panel > .body { padding: 1rem; }
@@ -82,7 +83,20 @@ main.wrap { padding-block: 1.5rem 4rem; display: grid; grid-template-columns: mi
 
 /* A team named in a headline: TeamName sets the colour inline; --team-font picks the team's face. */
 .team-name--display { font-family: var(--team-font, var(--font-team)), var(--fd-font-display); letter-spacing: 0.02em; }
-.team-helmet { flex: none; width: 1.5rem; height: auto; border-radius: 4px; }
+.team-helmet { flex: none; width: 1.5rem; height: auto; }
+/* Official NFL logos (assets/logos/README.md). Never cropped; sized by the box. */
+.team-logo { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.team-logo--inline { display: inline-block; width: 1.1rem; height: 1.1rem; vertical-align: -0.2em; }
+.team-row { display: inline-flex; align-items: center; gap: 0.5rem; }
+.team-badge {
+  display: grid; place-items: center; width: 4.5rem; aspect-ratio: 1; padding: 0.55rem; border-radius: var(--fd-r-lg);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--fd-ink) 16%, transparent), color-mix(in oklab, var(--fd-ink) 5%, transparent));
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.team-badge img { width: 100%; height: 100%; object-fit: contain; }
+.team-head__id { display: flex; align-items: center; gap: 1rem; }
+.team-head__logo { width: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); height: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
+.side__logo { width: 3.5rem; height: 3.5rem; }
 .team-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--c, var(--soft)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); flex: none; }
 
 .btn { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border-radius: var(--fd-r); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 500 0.8125rem/1 var(--fd-font-text); text-decoration: none; cursor: pointer; }
@@ -189,14 +203,15 @@ details summary { cursor: pointer; color: var(--soft); }
   display: flex; align-items: baseline; gap: 0.5rem 1rem; flex-wrap: wrap; padding-bottom: 0.7rem;
   /* Divider: a short first-down line leading a yard line with hash ticks. */
   background:
-    linear-gradient(var(--accent), var(--accent)) left bottom / 2.5rem 2px no-repeat,
+    linear-gradient(var(--first-down), var(--first-down)) left bottom / 2.5rem 2px no-repeat,
     repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 1.5rem) left bottom / 100% 5px no-repeat,
     linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 100% 1px no-repeat;
 }
 .home-section h2 { font-size: 1.25rem; }
-.home-down { display: inline-block; margin-right: 0.15rem; font: 600 0.75rem/1 var(--fd-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); vertical-align: 0.15em; }
+.home-down { display: inline-block; margin-right: 0.15rem; font: 600 0.75rem/1 var(--fd-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--first-down); vertical-align: 0.15em; }
 .home-section__link { display: inline-flex; align-items: center; min-height: 1.5rem; margin-left: auto; }
-.home-week { display: grid; row-gap: 0.6rem; }
+/* The banner opens on a yellow first-down line, the way a broadcast marks the line to gain. */
+.home-week { display: grid; row-gap: 0.6rem; border-top: 3px solid var(--first-down); padding-top: 0.75rem; }
 .home-week__label { margin: 0; font: 650 1rem/1.2 var(--fd-font-display); color: var(--ink); }
 .home-note { margin: 0; font-size: 0.8125rem; }
 .hubs-loading { min-height: 18rem; }
@@ -222,9 +237,9 @@ details summary { cursor: pointer; color: var(--soft); }
 .strip__teams { display: grid; gap: 0.25rem; }
 .strip__team { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0.4rem; font: 600 1rem/1.2 var(--fd-font-display); font-stretch: 80%; }
 .strip__card:has(.is-won) .strip__team:not(.is-won) { color: var(--soft); font-weight: 500; }
-.strip__team .team-helmet { width: 1.375rem; }
+.strip__team .team-helmet, .strip__team .team-logo { width: 1.375rem; height: 1.375rem; object-fit: contain; }
 .strip__rank { min-width: 1.1rem; font: 600 0.6875rem/1 var(--fd-font-mono); color: var(--accent); }
-.strip__team:not(:has(.strip__rank, .team-helmet)) .strip__name { grid-column: 1 / 3; }
+.strip__team:not(:has(.strip__rank, .team-helmet, .team-logo)) .strip__name { grid-column: 1 / 3; }
 .strip__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .strip__score { font: 700 1.25rem/1 var(--fd-font-display); font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .strip__time { font: 500 0.75rem/1 var(--fd-font-mono); color: var(--soft); }
@@ -257,7 +272,7 @@ details summary { cursor: pointer; color: var(--soft); }
 /* 2nd & 7: headlines. The lead card is wider and carries the board's diagonal corner stripes. */
 /* Card count (stories + the news card) is 1-5; spans are chosen per count so no grid cell is left empty. */
 /* Corner accent from the brand board: two diagonal first-down stripes. */
-.headlines { --corner: linear-gradient(135deg, var(--accent) 0 0.3rem, transparent 0.3rem 0.65rem, var(--accent) 0.65rem 0.8rem, transparent 0.8rem) top left / 2.75rem 2.75rem no-repeat;
+.headlines { --corner: linear-gradient(135deg, var(--first-down) 0 0.3rem, transparent 0.3rem 0.65rem, var(--first-down) 0.65rem 0.8rem, transparent 0.8rem) top left / 2.75rem 2.75rem no-repeat;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 700px) {
   .headlines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -281,8 +296,8 @@ a.headline__link:hover .headline__title { color: var(--accent); }
 .headline p { margin: 0; }
 .headline__title { font: 700 1.15rem/1.25 var(--fd-font-display); text-wrap: balance; }
 /* Team badge: the large mark on stories about one NFL team. */
-.headline__badge { display: block; width: 4.5rem; height: auto; border-radius: var(--fd-r-lg); box-shadow: 0 0 0 1px var(--line-strong); }
-.headline--lead .headline__badge { width: clamp(6rem, 4rem + 5vw, 9rem); }
+.headline__badge { width: 4.5rem; }
+.headline--lead .headline__badge { width: clamp(6rem, 4rem + 5vw, 8.5rem); }
 .headline--lead .headline__title { font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem); }
 /* Lead story: reads from the top, so it starts above the fold; a faint field glow fills the card below. */
 .headline--lead .headline__link { gap: 0.6rem; padding: 1.25rem 1.4rem 1.4rem; }
@@ -397,7 +412,7 @@ body::after {
 }
 
 /* Hero backdrop: two light towers, a centre haze and field lines in perspective, fading out to the ground. */
-.home-hero { position: relative; isolation: isolate; padding-block: clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.5rem); }
+.home-hero { border-bottom: 2px solid color-mix(in oklab, var(--first-down) 80%, transparent); position: relative; isolation: isolate; padding-block: clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.5rem); }
 .home-hero::before, .home-hero::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   left: calc(-1 * var(--gutter)); right: calc(-1 * var(--gutter));

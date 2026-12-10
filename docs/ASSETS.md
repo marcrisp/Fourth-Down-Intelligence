@@ -84,17 +84,19 @@ Each is resized and re-encoded with `cwebp -metadata none` (EXIF stripped).
 To add one: pick a Commons file under CC0, public domain, CC BY or CC BY-SA, add it to
 `PHOTOS` in `media.ts` with author, licence and source, and keep it under about 150 KB.
 
-## Team marks (`apps/web/public/teams/`)
+## Team logos (`apps/web/public/logos/nfl/`)
 
-Per-team NFL marks: `<abbr>-helmet.webp` (small, in schedule tables and the homepage banner) and
-`<abbr>-badge.webp` (large, on NFL headline stories). They are cut on a fixed grid from a fan-made,
-AI-generated logo pack the owner supplied (`Logo Pieces/NFL logo inspo.webp`, kept outside git).
-The pack reproduces the teams' own logos: the trademarks belong to the NFL and its clubs, the
-site is not affiliated with them, and the owner accepted that risk on 2026-12-09. This is an
-exception to the "no team logos" rule above, which still applies to photos.
+Official NFL team art added in #166 (sources and rights status: `assets/logos/README.md`):
+`<ABBR>.svg` is each team's primary logo and `helmets/<ABBR>.webp` a 96 px helmet converted from
+the pack's helmet PNG (`cwebp -q 85 -resize 96 0`). Arizona, Carolina and Cleveland have no helmet
+art, so their primary logo stands in.
 
-`apps/web/src/components/TeamMark.tsx` maps abbreviations to files; teams without a mark
-(college, future renames) fall back to the colour dot. To replace a mark, drop a same-named WebP in.
+`apps/web/src/components/TeamMark.tsx` is the only place that maps teams to files:
+`TeamHelmet` (schedule tables, homepage banner), `TeamLogo` (NFL standings, game scoreboards, team
+and player page heads) and `TeamBadge` (large logo on NFL headline stories). College teams and
+anything unmapped fall back to the colour dot. The trademarks belong to the NFL and its clubs; no
+licence has been obtained (owner's decision, 2026-12-10). This is an exception to the "no team
+logos" rule above, which still applies to photos.
 
 ## Fonts (`apps/web/src/fonts/`)
 

@@ -22,6 +22,10 @@ export default function CreditsPage() {
           ))}
         </ul>
       </section>
+      <section className="panel" aria-labelledby="logos-h">
+        <header><h2 id="logos-h">Team logos</h2></header>
+        <p className="body">NFL team logos and helmets are trademarks of the NFL and its clubs, shown to identify the teams. Files from <a href="https://freebiesupply.com/s/nfl-logos/">Freebie Supply</a>. Fourth Down Intelligence is not affiliated with the NFL or any team.</p>
+      </section>
       <section className="panel" aria-labelledby="fonts-h">
         <header><h2 id="fonts-h">Fonts</h2></header>
         <ul className="body credits">

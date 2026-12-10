@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeamLogo } from "@/components/TeamMark";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Unavailable } from "@/components/Unavailable";
@@ -46,7 +47,7 @@ async function Player({ params }: { params: PageProps<"/nfl/players/[id]">["para
         <div>
           <p className="label">
             {p.position ?? "Position unknown"}
-            {c ? <> · <Link href={`/nfl/teams/${c.teamAbbr}`}>{c.teamName}</Link> · {STATUS_LABEL[c.status ?? ""] ?? c.status}</> : null}
+            {c ? <> · <TeamLogo abbr={c.teamAbbr} size={18} className="team-logo--inline" /> <Link href={`/nfl/teams/${c.teamAbbr}`}>{c.teamName}</Link> · {STATUS_LABEL[c.status ?? ""] ?? c.status}</> : null}
           </p>
           <h1>{p.fullName}</h1>
         </div>
