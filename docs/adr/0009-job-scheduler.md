@@ -1,6 +1,6 @@
 # ADR 0009: Background job scheduler for ingestion
 
-- **Status:** Proposed (needs the owner's decision; depends on ADR 0008)
+- **Status:** Accepted (owner decision, 2026-12-09): cron tick + cadence table + advisory locks
 - **Date:** 2026-12-09
 - **Issue / PR:** #5
 - **Cost impact:** none for the recommendation; see options for paid alternatives
