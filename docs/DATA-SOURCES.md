@@ -16,12 +16,14 @@ Last reviewed: 2026-12-09. This is a working register, not legal advice.
 
 ## Paid services
 
-None yet. Hosting (#4), the job scheduler (#5), error tracking (#8) and
-authentication (#14) will add rows here when chosen.
+Accepted in ADRs 0008 to 0010. Not purchased yet; confirm prices on the vendor pages before buying.
 
 | Service | Purpose | Tier | Monthly cost | Notes |
 |---|---|---|---|---|
-| (none) | | | | |
+| Vercel | App hosting, preview deploys, cron (ADR 0008, 0009) | Pro | about $20 | Per seat; usage above included limits is extra |
+| Neon | Managed Postgres, branch per preview (ADR 0008) | Launch | about $0 to $25 at beta | Usage-based |
+| Better Auth | Authentication (ADR 0010) | Open source | $0 | Runs in our app; users in our Postgres |
+| Email sender | Magic-link and alert email (ADR 0010) | To be chosen (#8 / M8) | $0 to about $20 | Provider not chosen yet |
 
 ## Monthly cost
 
@@ -29,7 +31,9 @@ authentication (#14) will add rows here when chosen.
 |---|---|---|---|
 | nflverse | $0 | $0 | $0 (or replaced by a licensed feed) |
 | CollegeFootballData | $0 | $0 to $1 | $1 to $5 (see upgrade options) |
-| **Total** | **$0** | **$0 to $1** | **to be set by #4, #5, #8, #14 and the Phase 2 provider choice** |
+| Hosting (Vercel Pro + Neon) | about $20 | about $35 to $45 | to be measured in beta |
+| Email sender | $0 | $0 to $20 | to be measured in beta |
+| **Total** | **about $20** | **about $35 to $66** | **to be set by error tracking (#8) and the Phase 2 provider choice** |
 
 ## Known upgrade options
 
